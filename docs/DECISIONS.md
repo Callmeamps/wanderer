@@ -88,3 +88,4 @@ Add new decisions below. Keep entries concise and include the reason and affecte
 | Date | Status | Decision | Reason / affected systems |
 |---|---|---|---|
 | 2026-12-17 | BASELINE | Initial design baseline assembled from owner-established direction and accepted working defaults. | PRD, GDD, technical plan and roadmap created. |
+| 2026-12-17 | WORKING DEFAULT | No git remote configured; repository stays local-only until the owner supplies a remote URL. `git push` cannot complete without a remote (not invented per AGENTS.md / task wanderer-bzu). | Session completion / git workflow. Revisit when a remote is provided. |
