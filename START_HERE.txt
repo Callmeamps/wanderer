@@ -1,0 +1,27 @@
+WANDERER PROJECT STARTER
+
+This is a documentation and roadmap package, not a runnable Godot game project.
+
+ENGINE
+- Godot 4.8 stable
+- Default scripting language: GDScript
+- Official docs: https://docs.godotengine.org/en/4.8/
+
+FIRST STEPS
+1. Read AGENTS.md.
+2. Read docs/DECISIONS.md.
+3. Read docs/PRD.md and docs/GDD.md.
+4. Read docs/TECHNICAL_IMPLEMENTATION.md.
+5. Open site/index.html for the roadmap and document hub.
+6. Create the actual Godot project when ready. Keep this documentation folder with the project.
+
+GAME IN ONE PARAGRAPH
+The Wanderer explores a post-apocalyptic world transformed by the interaction of supernatural energy and technology. The game is an open-world sandbox survival RPG with high-impact, high-mobility character-action combat. Aura is the single supernatural resource. Cultivation develops the player's Aura; techniques and practices apply Aura in different ways. Independent partners contribute abilities, jobs, intel, resources and Soul Link attacks. Bases provide storage, recovery, respawn and later fast travel. A persistent world simulation uses LOCs (Levels of Computation) to scale simulation detail.
+
+AGENT RULES
+- Preserve established decisions.
+- Label defaults and unresolved details honestly.
+- YAGNI: don't build speculative systems.
+- UNIX philosophy: small focused components, simple interfaces, composition.
+- No additional supernatural energy pools.
+- No linear Metroidvania gating or colony-management pivot.

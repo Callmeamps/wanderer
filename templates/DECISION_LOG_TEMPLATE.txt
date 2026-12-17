@@ -1,0 +1,16 @@
+DECISION LOG ENTRY
+
+Date:
+Status: ESTABLISHED / WORKING DEFAULT / TBD / REJECTED
+Area:
+Decision:
+Reason:
+Affected documents/systems:
+Implementation consequence:
+Follow-up required:
+
+Rules:
+- Record the actual decision, not an agent's interpretation.
+- Mention what changed and why.
+- Update affected PRD/GDD/technical sections when practical.
+- Do not silently change an ESTABLISHED decision.

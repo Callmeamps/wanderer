@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Project overview, systems, technical plan and development roadmap for an open-world magitech survival RPG.">
+  <title>Wanderer — Project Documentation</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="#top" aria-label="Wanderer documentation home"><span class="brand-mark">W</span><span>Wanderer<span class="brand-sub">PROJECT DOCUMENTATION</span></span></a>
+    <nav class="nav" aria-label="Main navigation">
+      <a href="#overview">Overview</a>
+      <a href="#systems">Systems</a>
+      <a href="#roadmap">Roadmap</a>
+      <a href="#docs">Documents</a>
+      <a href="#godot">Godot 4.8</a>
+    </nav>
+    <button class="menu-toggle" id="menuToggle" aria-label="Toggle navigation" aria-expanded="false">Menu</button>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-copy">
+        <p class="eyebrow">OPEN-WORLD · SURVIVAL RPG · MAGITECH</p>
+        <h1>Become the thing<br><em>the world fears.</em></h1>
+        <p class="lead">A living-world survival sandbox about exploration, high-impact combat, Aura cultivation and independent supernatural partners.</p>
+        <div class="hero-actions"><a class="button primary" href="#roadmap">View roadmap</a><a class="button ghost" href="../docs/PRD.md">Read the PRD ↗</a></div>
+      </div>
+      <div class="hero-panel">
+        <div class="panel-label">PROJECT SNAPSHOT</div>
+        <div class="snapshot-row"><span>Working title</span><strong>Wanderer</strong></div>
+        <div class="snapshot-row"><span>Genre</span><strong>Sandbox Survival RPG</strong></div>
+        <div class="snapshot-row"><span>Engine</span><strong>Godot 4.8 stable</strong></div>
+        <div class="snapshot-row"><span>Core power</span><strong>Aura · one resource</strong></div>
+        <div class="snapshot-row"><span>Development</span><strong>Agent-assisted</strong></div>
+        <div class="snapshot-note">Design baseline · 17 December 2026</div>
+      </div>
+    </section>
+
+    <section class="section intro-grid" id="overview">
+      <div><p class="eyebrow">01 / OVERVIEW</p><h2>The Wanderer</h2></div>
+      <div class="section-copy"><p>The player explores a post-apocalyptic world transformed by supernatural power and technology. They survive, fight, discover techniques, develop Aura, find partners and establish bases — then push deeper into the world's hidden places.</p><p>This is a sandbox, not a fixed sequence of regions. The player is an independent explorer, not the manager of a settlement. The world continues beyond the player's view through persistent simulation and LOCs (Levels of Computation).</p></div>
+    </section>
+
+    <section class="section" id="systems">
+      <div class="section-heading"><div><p class="eyebrow">02 / SYSTEMS</p><h2>One world. Interconnected systems.</h2></div><p class="muted">The systems reinforce the same exploration loop. None should become a separate game that distracts from it.</p></div>
+      <div class="system-grid">
+        <article class="system-card large"><span class="system-number">01</span><h3>Exploration</h3><p>Surface districts, ruined cities, wilderness, underground facilities, floating territories and hidden realms. Discover resources, abilities, partners and locations.</p><span class="tag">Main discovery loop</span></article>
+        <article class="system-card"><span class="system-number">02</span><h3>Combat</h3><p>High-impact, high-mobility character action. Block, parry and dash against simple enemies whose roles synergise.</p></article>
+        <article class="system-card"><span class="system-number">03</span><h3>Aura</h3><p>One mana-like supernatural resource. Cultivation develops the self; techniques apply Aura in different ways.</p></article>
+        <article class="system-card"><span class="system-number">04</span><h3>Partners</h3><p>Independent beings with jobs, skills and preferences. They provide abilities, stress relief, intel, resources and satisfaction bonuses.</p></article>
+        <article class="system-card"><span class="system-number">05</span><h3>Soul Link</h3><p>Summon a partner's apparition for attacks, tag-team actions or support effects such as regeneration.</p></article>
+        <article class="system-card"><span class="system-number">06</span><h3>Survival</h3><p>Classic survival needs and status effects that influence stats, abilities, combat readiness and partner development.</p></article>
+        <article class="system-card"><span class="system-number">07</span><h3>Bases</h3><p>Unified storage, respawn, fast healing, partner homes and eventually fast travel. Partner homes are respawn points and increase that partner’s satisfaction. Blueprints plus resources build and craft.</p></article>
+        <article class="system-card large"><span class="system-number">08</span><h3>Global simulation · LOCs</h3><p>A persistent world state scales from global and regional abstraction to detailed local actors and full player-visible simulation. Distant activity still has consequences.</p><span class="tag">World continues off-screen</span></article>
+      </div>
+    </section>
+
+    <section class="section loop-section">
+      <div><p class="eyebrow">03 / GAMEPLAY LOOP</p><h2>Explore. Engage. Develop. Prepare. Repeat.</h2></div>
+      <div class="loop-grid">
+        <div class="loop-step"><b>01</b><strong>Explore</strong><span>Find places, resources, threats, techniques and partners.</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><b>02</b><strong>Engage</strong><span>Fight, investigate, gather, negotiate or overcome danger.</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><b>03</b><strong>Develop</strong><span>Improve level, cultivation, proficiency and partner satisfaction.</span></div>
+        <div class="loop-arrow">→</div>
+        <div class="loop-step"><b>04</b><strong>Prepare</strong><span>Store, heal, build, craft and use partner services at home.</span></div>
+      </div>
+    </section>
+
+    <section class="section roadmap-section" id="roadmap">
+      <div class="section-heading"><div><p class="eyebrow">04 / DEVELOPMENT ROADMAP</p><h2>Build in dependency order.</h2></div><p class="muted">Phases are complete when their acceptance checks pass — not when code merely exists.</p></div>
+      <div class="roadmap-list">
+        <article class="roadmap-item current"><div class="phase">00</div><div><h3>Project foundation</h3><p>Create Godot 4.8 project, version control, main scene, input map and smoke-test workflow.</p><small>Dependency: none</small></div><span class="status">START HERE</span></article>
+        <article class="roadmap-item"><div class="phase">01</div><div><h3>Player movement + combat playground</h3><p>Movement, block, parry, dash, one attack and readable hit feedback.</p><small>Depends on: 00</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">02</div><div><h3>Enemy roles + encounter loop</h3><p>Simple enemy behaviours and synergy tests: flanker + ranged, fodder + brute.</p><small>Depends on: 01</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">03</div><div><h3>Aura + techniques + progression</h3><p>One Aura pool, immediate learning, compatibility-based proficiency and use-based growth.</p><small>Depends on: 01–02</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">04</div><div><h3>Exploration + resources</h3><p>Small environment, interactable resource deposits, inventory and discovery.</p><small>Depends on: 00–01</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">05</div><div><h3>Survival + status effects</h3><p>Needs, conditions, stat modifiers and countermeasures.</p><small>Depends on: 01, 03, 04</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">06</div><div><h3>Partners + Soul Link</h3><p>Independent partner task, satisfaction benefit and one summoned apparition ability.</p><small>Depends on: 02–03</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">07</div><div><h3>Bases + storage + blueprints</h3><p>Unified storage, healing, respawn, partner home and resource-delivery construction.</p><small>Depends on: 04–06</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">08</div><div><h3>Persistent simulation + LOCs</h3><p>World records, off-screen activity, promotion/demotion and persistent outcomes.</p><small>Depends on: 04, 06–07</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">09</div><div><h3>World breadth + hidden realms</h3><p>Broader environments, factions, settlements, sky/underground spaces and content.</p><small>Depends on: 02–08</small></div><span class="status planned">PLANNED</span></article>
+        <article class="roadmap-item"><div class="phase">10</div><div><h3>Polish + release preparation</h3><p>Combat feel, animation, feedback, save robustness, profiling and platform testing.</p><small>Depends on: core systems</small></div><span class="status planned">PLANNED</span></article>
+      </div>
+      <p class="roadmap-footnote">This is a dependency roadmap, not a dated schedule. The detailed exit checks are in <a href="../docs/ROADMAP.md">ROADMAP.md</a>.</p>
+    </section>
+
+    <section class="section doc-section" id="docs">
+      <div><p class="eyebrow">05 / DOCUMENTATION</p><h2>Project documents</h2><p class="muted">Use these files as the shared source of context for human and AI contributors.</p></div>
+      <div class="doc-grid">
+        <a class="doc-card" href="../docs/PRD.md"><span>01 · PRODUCT</span><strong>Product requirements</strong><small>Overview, pillars, systems and acceptance criteria ↗</small></a>
+        <a class="doc-card" href="../docs/GDD.md"><span>02 · GAME DESIGN</span><strong>Gameplay flow + structure</strong><small>World, combat, survival, partners and base flow ↗</small></a>
+        <a class="doc-card" href="../docs/TECHNICAL_IMPLEMENTATION.md"><span>03 · IMPLEMENTATION</span><strong>Technical plan</strong><small>Godot architecture, build order and dependencies ↗</small></a>
+        <a class="doc-card" href="../docs/REFERENCE.md"><span>04 · REFERENCE</span><strong>Glossary + inspirations</strong><small>Terms, examples, links and Godot documentation ↗</small></a>
+        <a class="doc-card" href="../docs/DECISIONS.md"><span>05 · CANON</span><strong>Decision register</strong><small>Established, default, TBD and rejected items ↗</small></a>
+        <a class="doc-card" href="../AGENTS.md"><span>06 · AGENTIC WORKFLOW</span><strong>AGENTS.md</strong><small>Source of truth, YAGNI, UNIX philosophy and task rules ↗</small></a>
+      </div>
+    </section>
+
+    <section class="section godot-section" id="godot">
+      <div><p class="eyebrow">06 / ENGINE</p><h2>Godot 4.8 stable</h2><p class="muted">Use versioned documentation. The project defaults to GDScript and Godot-native scenes, nodes, Resources and signals.</p></div>
+      <div class="godot-links">
+        <a href="https://docs.godotengine.org/en/4.8/">Documentation home <span>↗</span></a>
+        <a href="https://docs.godotengine.org/en/4.8/getting_started/introduction/key_concepts_overview.html">Nodes, scenes and signals <span>↗</span></a>
+        <a href="https://docs.godotengine.org/en/4.8/tutorials/best_practices/project_organization.html">Project organization <span>↗</span></a>
+        <a href="https://docs.godotengine.org/en/4.8/tutorials/best_practices/autoloads_versus_regular_nodes.html">Autoloads vs regular nodes <span>↗</span></a>
+        <a href="https://docs.godotengine.org/en/4.8/tutorials/navigation/navigation_using_navigationagents.html">Navigation agents <span>↗</span></a>
+        <a href="https://docs.godotengine.org/en/4.8/tutorials/io/saving_games.html">Saving games <span>↗</span></a>
+        <a href="https://godotengine.org/releases/4.8/">Godot 4.8 release notes <span>↗</span></a>
+      </div>
+    </section>
+
+    <footer class="footer"><span>WANDERER · PROJECT DOCUMENTATION</span><span>Design baseline · 17 Dec 2026</span><a href="../README.md">Repository README ↗</a></footer>
+  </main>
+  <script src="app.js"></script>
+</body>
+</html>

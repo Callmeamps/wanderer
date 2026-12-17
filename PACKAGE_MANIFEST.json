@@ -1,0 +1,22 @@
+{
+  "package": "Wanderer Project Starter",
+  "created": "2026-12-17",
+  "engine": "Godot 4.8 stable",
+  "status": "Documentation and roadmap starter; not a runnable game project",
+  "files": [
+    "AGENTS.md",
+    "CHANGELOG.md",
+    "README.md",
+    "START_HERE.txt",
+    "docs/DECISIONS.md",
+    "docs/GDD.md",
+    "docs/PRD.md",
+    "docs/REFERENCE.md",
+    "docs/ROADMAP.md",
+    "docs/TECHNICAL_IMPLEMENTATION.md",
+    "site/app.js",
+    "site/index.html",
+    "site/styles.css",
+    "templates/DECISION_LOG_TEMPLATE.txt"
+  ]
+}
