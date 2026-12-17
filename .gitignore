@@ -3,3 +3,7 @@
 .dolt/
 *.db
 .beads-credential-key
+
+# Godot editor metadata (local, not part of the project)
+.godot/
+*.uid

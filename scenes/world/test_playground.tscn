@@ -1,0 +1,43 @@
+[gd_scene load_steps=6 format=3 uid="d6e9f1a2c3b4a5f6"]
+
+[sub_resource type="BoxMesh" id=1]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxShape3D" id=2]
+size = Vector3(40, 1, 40)
+
+[sub_resource type="BoxMesh" id=3]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="BoxShape3D" id=4]
+size = Vector3(2, 2, 2)
+
+[sub_resource type="Environment" id=5]
+background_color = Color(0.15, 0.18, 0.22, 1.0)
+ambient_light_color = Color(0.4, 0.4, 0.4, 1.0)
+
+[node name="TestPlayground" type="Node3D"]
+
+[node name="Floor" type="StaticBody3D" parent="."]
+
+[node name="CollisionShape3D" type="CollisionShape3D" parent="Floor"]
+shape = SubResource(2)
+
+[node name="DirectionalLight3D" type="DirectionalLight3D" parent="."]
+direction = Vector3(0.5, -1, 0.3)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource(5)
+
+[node name="Camera3D" type="Camera3D" parent="."]
+position = Vector3(0, 6, 12)
+rotation_degrees = Vector3(-25, 0, 0)
+current = true
+
+[node name="ReferenceBoxA" type="MeshInstance3D" parent="."]
+mesh = SubResource(3)
+position = Vector3(-3, 1, 4)
+
+[node name="ReferenceBoxB" type="MeshInstance3D" parent="."]
+mesh = SubResource(3)
+position = Vector3(3, 1, 4)

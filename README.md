@@ -5,7 +5,7 @@
 **Engine target:** Godot 4.8 stable  
 **Documentation status:** Initial design baseline; defaults are adjustable during development.
 
-This package is the project’s starting documentation and lightweight roadmap website. It is designed for agent-assisted development. It is not yet a runnable Godot game project and contains no gameplay implementation.
+This package is a runnable Godot 4.8 project foundation (Phase 0 complete) plus the project's design baseline and lightweight roadmap website. It contains no gameplay implementation yet — Phase 1 adds player movement and combat.
 
 ## Start here
 

@@ -21,12 +21,12 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 ## Phase details
 
 ### Phase 0 — Project foundation
-- [ ] Create Godot 4.8 project.
-- [ ] Initialise version control.
-- [ ] Add main scene and test playground.
-- [ ] Define named Input Map actions.
-- [ ] Add basic smoke-test instructions.
-- [ ] Keep this documentation in the repository.
+- [x] Create Godot 4.8 project.
+- [x] Initialise version control.
+- [x] Add main scene and test playground.
+- [x] Define named Input Map actions.
+- [x] Add basic smoke-test instructions.
+- [x] Keep this documentation in the repository.
 
 ### Phase 1 — Player movement and combat playground
 - [ ] Player movement.

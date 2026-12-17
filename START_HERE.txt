@@ -1,6 +1,6 @@
 WANDERER PROJECT STARTER
 
-This is a documentation and roadmap package, not a runnable Godot game project.
+This is a runnable Godot 4.8 project foundation (Phase 0 complete) plus the design baseline and roadmap package. Gameplay implementation begins in Phase 1.
 
 ENGINE
 - Godot 4.8 stable
@@ -12,8 +12,7 @@ FIRST STEPS
 2. Read docs/DECISIONS.md.
 3. Read docs/PRD.md and docs/GDD.md.
 4. Read docs/TECHNICAL_IMPLEMENTATION.md.
-5. Open site/index.html for the roadmap and document hub.
-6. Create the actual Godot project when ready. Keep this documentation folder with the project.
+5. Open site/index.html for the roadmap and document hub. The Godot project (project.godot, scenes/, tests/) already exists — open it in Godot 4.8 or run the headless smoke test (docs/TESTING.md).
 
 GAME IN ONE PARAGRAPH
 The Wanderer explores a post-apocalyptic world transformed by the interaction of supernatural energy and technology. The game is an open-world sandbox survival RPG with high-impact, high-mobility character-action combat. Aura is the single supernatural resource. Cultivation develops the player's Aura; techniques and practices apply Aura in different ways. Independent partners contribute abilities, jobs, intel, resources and Soul Link attacks. Bases provide storage, recovery, respawn and later fast travel. A persistent world simulation uses LOCs (Levels of Computation) to scale simulation detail.
