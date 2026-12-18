@@ -2,7 +2,7 @@
 
 ## Smoke test
 
-A dependency-free GDScript harness verifies the Phase 0 project foundation headless — no test plugin is used (see `docs/TECHNICAL_IMPLEMENTATION.md` section 8).
+A dependency-free GDScript harness verifies the Phase 0 project foundation and the salvaged Phase 1 player prototype headless — no test plugin is used (see `docs/TECHNICAL_IMPLEMENTATION.md` section 8).
 
 ### Run
 
@@ -21,7 +21,10 @@ Exit code `0`.
 
 1. `res://scenes/main/main.tscn` loads and instantiates `res://scenes/world/test_playground.tscn`.
 2. The playground contains a `Floor` (`StaticBody3D`) with a `CollisionShape3D`, a `DirectionalLight3D`, and a `Camera3D`.
-3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right` and `move_jump`.
+3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right`, `move_jump`, plus the salvaged-prototype actions (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in`, `grapple_reel_out`, `grapple_reel_full`, `wall_run`, `reset_position`).
+4. The playground's `Player` (`CharacterBody3D`) has its collision shape, `CameraPivot` spring arm with `TPSCamera`, and sibling `FPSCamera`.
+5. Over real physics frames the player settles onto the floor, the `WorldInteraction` wall/grapple queries return `SurfaceHit` results without error, and simulated `move_forward` input walks the player across flat ground.
+6. `toggle_camera()` switches TPS → FPS → TPS.
 
 ### Failure behaviour
 

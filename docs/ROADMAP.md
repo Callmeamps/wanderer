@@ -29,11 +29,11 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Keep this documentation in the repository.
 
 ### Phase 1 — Player movement and combat playground
-- [ ] Player movement.
-- [ ] Camera placeholder with replaceable perspective.
+- [x] Player movement. *(Salvaged prototype, wanderer-b2d: walk/sprint/slide/jump, grapple and wall traversal retained as prototype capability. WORKING DEFAULT, not established design.)*
+- [x] Camera placeholder with replaceable perspective. *(TPS spring-arm with FPS toggle; exact perspective still TBD in `docs/DECISIONS.md`.)*
 - [ ] Block.
 - [ ] Parry.
-- [ ] Dash.
+- [x] Dash. *(Salvaged `air_dash` action; tuning is a working default.)*
 - [ ] One attack and hit reaction.
 - [ ] Tuning/debug controls for combat values.
 

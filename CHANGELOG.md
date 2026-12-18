@@ -1,5 +1,14 @@
 # Changelog
 
+## 2026-12-18 — Salvaged player/camera prototype (Phase 1, partial)
+
+- Recovered the uncommitted `mussel` worktree prototype (broken worktree registration after the repo rename) into `main`: `scenes/actors/player/player_controller.gd`, `camera_controller.gd` and new `player.tscn` (capsule body, TPS spring arm + FPS camera).
+- Recreated the missing `scripts/world_interaction.gd` (`SurfaceHit`, `WALL_MASK`, grapple-cone and wall-contact queries) from its call sites.
+- Added Input Map actions used by the prototype (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in/out/full`, `wall_run`, `reset_position`); mapped the prototype's `jump` to the existing `move_jump`.
+- Fixed duplicate mouse-look ownership (player owns yaw/pitch; camera handles ADS/TPS-FPS toggle) and stripped unrelated race/horde/suit state.
+- Wired the player into `test_playground.tscn`; extended `tests/smoke_test.gd` to settle, walk with simulated input, query the world helpers and toggle camera over physics frames. Verified `PASS` headless on Godot 4.8 stable.
+- Block, parry and attack/hit reaction are still pending Phase 1 work. See `docs/DECISIONS.md` (2026-12-18 entries; camera/input remain working defaults/TBD).
+
 ## 2026-12-17 — Phase 0 project foundation
 
 - Created Godot 4.8 project (`project.godot`) targeting 4.8 stable with the GL Compatibility renderer.

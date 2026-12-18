@@ -1,4 +1,6 @@
-[gd_scene load_steps=6 format=3 uid="d6e9f1a2c3b4a5f6"]
+[gd_scene load_steps=7 format=3 uid="d6e9f1a2c3b4a5f6"]
+
+[ext_resource path="res://scenes/actors/player/player.tscn" type="PackedScene" id=6]
 
 [sub_resource type="BoxMesh" id=1]
 size = Vector3(40, 1, 40)
@@ -32,7 +34,7 @@ environment = SubResource(5)
 [node name="Camera3D" type="Camera3D" parent="."]
 position = Vector3(0, 6, 12)
 rotation_degrees = Vector3(-25, 0, 0)
-current = true
+current = false
 
 [node name="ReferenceBoxA" type="MeshInstance3D" parent="."]
 mesh = SubResource(3)
@@ -41,3 +43,6 @@ position = Vector3(-3, 1, 4)
 [node name="ReferenceBoxB" type="MeshInstance3D" parent="."]
 mesh = SubResource(3)
 position = Vector3(3, 1, 4)
+
+[node name="Player" parent="." instance=ExtResource(6)]
+position = Vector3(0, 2, 6)
