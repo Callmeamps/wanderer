@@ -7,7 +7,7 @@ A dependency-free GDScript harness verifies the Phase 0 project foundation and t
 ### Run
 
 ```
-godot --headless --path . --script res://tests/smoke_test.gd --quit-after 300
+godot --headless --path . --script res://tests/smoke_test.gd --quit-after 1000
 ```
 
 ### Expected result
@@ -21,10 +21,11 @@ Exit code `0`.
 
 1. `res://scenes/main/main.tscn` loads and instantiates `res://scenes/world/test_playground.tscn`.
 2. The playground contains a `Floor` (`StaticBody3D`) with a `CollisionShape3D`, a `DirectionalLight3D`, and a `Camera3D`.
-3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right`, `move_jump`, plus the salvaged-prototype actions (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in`, `grapple_reel_out`, `grapple_reel_full`, `wall_run`, `reset_position`).
-4. The playground's `Player` (`CharacterBody3D`) has its collision shape, `CameraPivot` spring arm with `TPSCamera`, and sibling `FPSCamera`.
+3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right`, `move_jump`, plus the salvaged-prototype actions (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in`, `grapple_reel_out`, `grapple_reel_full`, `wall_run`, `reset_position`) and the combat actions (`attack`, `block`).
+4. The playground's `Player` (`CharacterBody3D`) has its collision shape, `CameraPivot` spring arm with `TPSCamera`, and sibling `FPSCamera`; the playground also contains the combat `TestDummy`.
 5. Over real physics frames the player settles onto the floor, the `WorldInteraction` wall/grapple queries return `SurfaceHit` results without error, and simulated `move_forward` input walks the player across flat ground.
 6. `toggle_camera()` switches TPS → FPS → TPS.
+7. Deterministic combat checks with aggression scripted off: a simulated `attack` damages the dummy by the player's configured amount; a held `block` (after the parry window) takes only chip damage; a hit inside the parry window deals no damage and staggers the dummy; the dummy's `strike_player()` damages an unguarded player by its configured amount.
 
 ### Failure behaviour
 

@@ -31,10 +31,10 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 ### Phase 1 — Player movement and combat playground
 - [x] Player movement. *(Salvaged prototype, wanderer-b2d: walk/sprint/slide/jump, grapple and wall traversal retained as prototype capability. WORKING DEFAULT, not established design.)*
 - [x] Camera placeholder with replaceable perspective. *(TPS spring-arm with FPS toggle; exact perspective still TBD in `docs/DECISIONS.md`.)*
-- [ ] Block.
-- [ ] Parry.
+- [x] Block. *(Sandbox slice, wanderer-hor: hold `block`, chip damage + knockback; values are working defaults.)*
+- [x] Parry. *(Sandbox slice: a hit inside the 0.25s block-press window negates damage and staggers the attacker.)*
 - [x] Dash. *(Salvaged `air_dash` action; tuning is a working default.)*
-- [ ] One attack and hit reaction.
+- [x] One attack and hit reaction. *(Sandbox slice: one melee sphere-query attack; dummy flashes, recoils, staggers and falls over at 0 HP. No animation/Aura yet.)*
 - [ ] Tuning/debug controls for combat values.
 
 ### Phase 2 — Enemy roles and encounter loop

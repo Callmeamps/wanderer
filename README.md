@@ -5,7 +5,7 @@
 **Engine target:** Godot 4.8 stable  
 **Documentation status:** Initial design baseline; defaults are adjustable during development.
 
-This package is a runnable Godot 4.8 project foundation (Phase 0 complete) plus the project's design baseline and lightweight roadmap website. Phase 1 is partially implemented: a salvaged player movement/camera/dash prototype (`scenes/actors/player/`, working default) runs in the test playground; block, parry and attack are still pending.
+This package is a runnable Godot 4.8 project foundation (Phase 0 complete) plus the project's design baseline and lightweight roadmap website. Phase 1 is partially implemented: a salvaged player movement/camera/dash prototype (`scenes/actors/player/`, working default) plus a block/parry/one-attack combat sandbox with a test dummy run in the test playground; combat tuning/debug controls are still pending.
 
 ## Start here
 

@@ -117,6 +117,36 @@ var _step_down_grace_timer := 0.0
 ## the same pitch the player applies to `camera_pivot`, so switching between
 ## TPS/FPS does not lose the current look direction.
 @export var fps_camera: Camera3D
+
+signal health_changed(current: float, maximum: float)
+signal hit_landed(target: Object)
+signal blocked_hit(amount: float)
+signal parried_hit(source: Object)
+signal died
+
+@export_group("Combat (Phase 1 sandbox)")
+## WORKING DEFAULT values for the block/parry/one-attack playground slice
+## (wanderer-hor). Combat balance, moves and enemy design are TBD; Phase 2
+## owns real enemies and Phase 3 owns Aura costs.
+@export var max_health := 100.0
+@export var attack_damage := 25.0
+@export var attack_range := 2.4
+@export var attack_cooldown_duration := 0.35
+@export var attack_lunge_speed := 3.0
+@export var block_chip_fraction := 0.1
+@export var parry_window := 0.25
+@export var block_speed_multiplier := 0.35
+@export var hit_knockback_speed := 10.0
+@export var block_knockback_speed := 6.0
+const ENEMY_MASK := 4
+
+var health := 100.0
+var attack_cooldown_timer := 0.0
+var parry_timer := 0.0
+var hitstun_timer := 0.0
+var is_blocking := false
+
+@onready var _health_label: Label3D = $HealthLabel
 # Salvage note (wanderer-b2d): pilot/suit/horde/race/mount/grab state from the
 # source prototype was stripped as unrelated to Wanderer; only the movement,
 # grapple and wall-traversal behaviour below was salvaged.
@@ -128,6 +158,8 @@ func _get_pitch_node() -> Node3D:
 
 func _ready() -> void:
 	add_to_group("player")
+	health = max_health
+	_update_health_label()
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform
 	_setup_tether_visual()
@@ -188,6 +220,15 @@ func _physics_process(delta: float) -> void:
 		return
 
 	_apply_pending_look()
+	attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
+	parry_timer = maxf(0.0, parry_timer - delta)
+	hitstun_timer = maxf(0.0, hitstun_timer - delta)
+	# Defence timing: pressing block opens the parry window; holding it blocks.
+	if Input.is_action_just_pressed("block"):
+		parry_timer = parry_window
+	is_blocking = Input.is_action_pressed("block") and hitstun_timer <= 0.0
+	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and not is_blocking and hitstun_timer <= 0.0 and controls_enabled:
+		_perform_attack()
 	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - delta)
 	wall_reattach_cooldown = maxf(0.0, wall_reattach_cooldown - delta)
 	auto_wall_run_timer = maxf(0.0, auto_wall_run_timer - delta)
@@ -207,6 +248,8 @@ func _physics_process(delta: float) -> void:
 		return
 
 	var move_input := Input.get_vector("move_left", "move_right", "move_backward", "move_forward")
+	if hitstun_timer > 0.0:
+		move_input = Vector2.ZERO
 	var local_direction := Vector3(move_input.x, 0.0, -move_input.y)
 	var direction := (global_transform.basis * local_direction).normalized()
 
@@ -578,6 +621,8 @@ func _try_step_slide(delta: float, direction: Vector3, grounded: bool) -> bool:
 
 func _step_standard_movement(delta: float, direction: Vector3, grounded: bool) -> void:
 	var max_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
+	if is_blocking:
+		max_speed *= block_speed_multiplier
 	var acceleration := ground_acceleration if grounded else (grapple_swing_steer if grapple_active else air_acceleration)
 	var braking := ground_braking if grounded else air_braking
 
@@ -605,6 +650,80 @@ func _step_standard_movement(delta: float, direction: Vector3, grounded: bool) -
 	elif Input.is_action_just_pressed("move_jump"):
 		_step_down_grace_timer = 0.0
 		velocity.y = jump_velocity
+
+
+## One melee attack: a sphere query in front of the player on the enemy
+## layer, hitting the first target that accepts `take_damage`. No animation
+## or Aura cost yet (Phase 3 owns techniques/Aura).
+func _perform_attack() -> void:
+	attack_cooldown_timer = attack_cooldown_duration
+	var facing := -global_transform.basis.z
+	facing.y = 0.0
+	facing = facing.normalized()
+	velocity.x += facing.x * attack_lunge_speed
+	velocity.z += facing.z * attack_lunge_speed
+
+	var space_state := get_world_3d().direct_space_state
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 1.0 + facing * attack_range * 0.6)
+	query.collision_mask = ENEMY_MASK
+	query.exclude = [get_rid()]
+	for hit in space_state.intersect_shape(query):
+		var target: Object = hit["collider"]
+		if target != null and target.has_method("take_damage"):
+			target.take_damage(attack_damage, facing, self)
+			hit_landed.emit(target)
+			break
+
+
+## Receive a hit. `push_direction` is the direction the hit pushes the player
+## (attacker -> player), horizontal component used. A hit landing inside the
+## parry window staggers the attacker; a held block negates most damage.
+func take_damage(amount: float, push_direction: Vector3, source: Object = null) -> void:
+	if health <= 0.0:
+		return
+	var push := Vector3(push_direction.x, 0.0, push_direction.z)
+	if push.length_squared() > 0.0001:
+		push = push.normalized()
+
+	if parry_timer > 0.0:
+		parry_timer = 0.0
+		velocity.x += push.x * block_knockback_speed * 0.5
+		velocity.z += push.z * block_knockback_speed * 0.5
+		parried_hit.emit(source)
+		if source != null and source.has_method("stagger"):
+			source.stagger(1.5)
+		return
+
+	if is_blocking:
+		var chip := amount * block_chip_fraction
+		health = maxf(0.0, health - chip)
+		velocity.x += push.x * block_knockback_speed
+		velocity.z += push.z * block_knockback_speed
+		blocked_hit.emit(chip)
+	else:
+		health = maxf(0.0, health - amount)
+		hitstun_timer = maxf(hitstun_timer, 0.25)
+		velocity.x += push.x * hit_knockback_speed
+		velocity.z += push.z * hit_knockback_speed
+
+	health_changed.emit(health, max_health)
+	_update_health_label()
+	if health <= 0.0:
+		died.emit()
+		health = max_health
+		hitstun_timer = 0.0
+		_reset_to_spawn()
+		health_changed.emit(health, max_health)
+		_update_health_label()
+
+
+func _update_health_label() -> void:
+	if _health_label != null:
+		_health_label.text = str(int(ceil(health)))
 
 
 func _reset_to_spawn() -> void:

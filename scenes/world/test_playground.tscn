@@ -1,6 +1,7 @@
-[gd_scene load_steps=7 format=3 uid="d6e9f1a2c3b4a5f6"]
+[gd_scene load_steps=8 format=3 uid="d6e9f1a2c3b4a5f6"]
 
 [ext_resource path="res://scenes/actors/player/player.tscn" type="PackedScene" id=6]
+[ext_resource path="res://scenes/actors/enemy/test_dummy.tscn" type="PackedScene" id=7]
 
 [sub_resource type="BoxMesh" id=1]
 size = Vector3(40, 1, 40)
@@ -46,3 +47,6 @@ position = Vector3(3, 1, 4)
 
 [node name="Player" parent="." instance=ExtResource(6)]
 position = Vector3(0, 2, 6)
+
+[node name="TestDummy" parent="." instance=ExtResource(7)]
+position = Vector3(2.5, 0.5, 0)

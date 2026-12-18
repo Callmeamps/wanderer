@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-18 — Phase 1 combat sandbox: block, parry, one attack
+
+- Player gains health/damage reception, one melee attack (`attack`: LMB/J, sphere query on the enemy layer with lunge), held block with chip damage and knockback (`block`: RMB/K), and parry (hit inside the 0.25s block-press window negates damage and staggers the attacker). All values are exported working defaults; no animation/hit-stop/Aura yet.
+- Added `scenes/actors/enemy/test_dummy.*`: a Phase 1 sandbox dummy (not a Phase 2 enemy) that approaches, telegraphs (red pulse), strikes, flashes/recoils/staggers when hit, falls at 0 HP and respawns. Wired into the test playground alongside floating HP labels for player and dummy.
+- Extended `tests/smoke_test.gd` with deterministic combat checks (attack damage, blocked chip, parry stagger, dummy strike). Verified `PASS` headless on Godot 4.8 stable. Manual playtesting skipped by owner decision.
+- Preserved concurrent editor change: `main.tscn` now instances the playground directly and `main.gd` is a no-op stub (restored `extends Node3D` so it stays assignable to the root). Roadmap Phase 1 block/parry/attack checked; tuning/debug controls remain.
+
 ## 2026-12-18 — Salvaged player/camera prototype (Phase 1, partial)
 
 - Recovered the uncommitted `mussel` worktree prototype (broken worktree registration after the repo rename) into `main`: `scenes/actors/player/player_controller.gd`, `camera_controller.gd` and new `player.tscn` (capsule body, TPS spring arm + FPS camera).

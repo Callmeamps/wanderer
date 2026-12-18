@@ -1,16 +1,19 @@
 extends SceneTree
 
-## Headless smoke test for Phase 0 + salvaged Phase 1 player prototype.
+## Headless smoke test for Phase 0 + salvaged Phase 1 player/combat prototype.
 ##
 ## Verifies the main scene loads, instantiates the test playground (with the
-## player), and that the named Input Map actions exist; then lets the player
-## settle on the floor over physics frames, walks it forward with simulated
-## input, exercises the WorldInteraction queries, and toggles TPS<->FPS.
+## player and combat dummy), and that the named Input Map actions exist; then
+## lets the player settle on the floor over physics frames, walks it forward
+## with simulated input, exercises the WorldInteraction queries, toggles
+## TPS<->FPS, and runs deterministic combat checks: attack damages the dummy,
+## a held block chips, a hit inside the parry window staggers the dummy, and
+## the dummy's strike damages an unguarded player.
 ## Prints PASS and exits 0 on success; prints failures and exits non-zero
 ## otherwise.
 ##
 ## Run with:
-##   godot --headless --path . --script res://tests/smoke_test.gd --quit-after 300
+##   godot --headless --path . --script res://tests/smoke_test.gd --quit-after 1000
 
 const MAIN_SCENE := preload("res://scenes/main/main.tscn")
 const WORLD_INTERACTION := preload("res://scripts/world_interaction.gd")
@@ -19,7 +22,7 @@ const ALL_ACTIONS := [
 	"move_forward", "move_backward", "move_left", "move_right", "move_jump",
 	"aim", "toggle_camera", "sprint", "slide", "air_dash", "grapple",
 	"grapple_reel_in", "grapple_reel_out", "grapple_reel_full", "wall_run",
-	"reset_position",
+	"reset_position", "attack", "block",
 ]
 
 var failures := []
@@ -27,6 +30,7 @@ var _setup_done := false
 var _finished := false
 var _main: Node = null
 var _player: CharacterBody3D = null
+var _dummy: CharacterBody3D = null
 var _physics_ticks := 0
 var _move_start := Vector3.ZERO
 
@@ -39,6 +43,9 @@ func _process(_delta: float) -> bool:
 	_check_input_actions()
 	if failures.is_empty():
 		_player = _main.get_node_or_null("TestPlayground/Player") as CharacterBody3D
+		_dummy = _main.get_node_or_null("TestPlayground/TestDummy") as CharacterBody3D
+		if _dummy != null:
+			_dummy.aggression_enabled = false
 	return false
 
 
@@ -54,6 +61,22 @@ func _physics_process(_delta: float) -> bool:
 	elif _physics_ticks == 75:
 		Input.action_release("move_forward")
 		_check_movement_and_camera()
+		_setup_attack_test()
+	elif _physics_ticks == 90:
+		Input.action_release("attack")
+		_check_attack_landed()
+		_setup_block_test()
+	elif _physics_ticks == 108:
+		_check_blocked_hit()
+		_setup_parry_test()
+	elif _physics_ticks == 111:
+		_check_parried_hit()
+	elif _physics_ticks == 130:
+		# Release block first and let the player's own physics tick clear
+		# `is_blocking` before striking, otherwise damage reads as a block.
+		Input.action_release("block")
+	elif _physics_ticks == 133:
+		_check_dummy_strike()
 		_finish()
 	return false
 
@@ -111,6 +134,8 @@ func _check_player_structure(playground: Node) -> void:
 		failures.append("CameraPivot missing TPSCamera")
 	if player.get_node_or_null("FPSCamera") == null:
 		failures.append("Player missing sibling FPSCamera")
+	if playground.get_node_or_null("TestDummy") == null:
+		failures.append("playground missing TestDummy")
 
 
 func _check_input_actions() -> void:
@@ -165,3 +190,89 @@ func _check_movement_and_camera() -> void:
 			failures.append("toggle_camera did not switch back to TPS camera")
 	else:
 		failures.append("camera toggle unavailable (missing pivot/toggle/FPS camera)")
+
+
+# --- Combat checks (wanderer-hor). Deterministic: positions are scripted and
+# hits are delivered through the same public take_damage/strike_player APIs
+# the game uses, with aggression disabled on the dummy throughout. ---
+
+func _place_dummy_in_front(distance := 1.6) -> void:
+	var facing := -_player.global_transform.basis.z
+	facing.y = 0.0
+	facing = facing.normalized()
+	_player.velocity = Vector3.ZERO
+	_dummy.velocity = Vector3.ZERO
+	_dummy.hitstun_timer = 0.0
+	_dummy.stagger_timer = 0.0
+	_dummy.global_position = _player.global_position + facing * distance
+	_dummy.global_position.y = 0.5
+	# Face back toward the player (dummy forward is -Z of its own basis).
+	_dummy.rotation = Vector3(0.0, atan2(facing.x, facing.z), 0.0)
+
+
+func _push_from_dummy() -> Vector3:
+	var push := _player.global_position - _dummy.global_position
+	push.y = 0.0
+	return push.normalized()
+
+
+func _setup_attack_test() -> void:
+	if _dummy == null:
+		failures.append("combat checks skipped: no TestDummy")
+		return
+	_place_dummy_in_front()
+	Input.action_press("attack")
+
+
+func _check_attack_landed() -> void:
+	if _dummy == null:
+		return
+	var expected: float = _dummy.max_health - _player.attack_damage
+	if not is_equal_approx(_dummy.health, expected):
+		failures.append("attack did not damage dummy: health=" + str(_dummy.health) + " expected=" + str(expected))
+
+
+func _setup_block_test() -> void:
+	_player.health = _player.max_health
+	_player.hitstun_timer = 0.0
+	_place_dummy_in_front()
+	Input.action_press("block")
+
+
+func _check_blocked_hit() -> void:
+	# 18 ticks after pressing block, the 0.25s parry window has expired but
+	# the block is still held: expect chip damage only.
+	_player.take_damage(20.0, _push_from_dummy(), _dummy)
+	var expected: float = _player.max_health - 20.0 * _player.block_chip_fraction
+	if not is_equal_approx(_player.health, expected):
+		failures.append("held block did not chip correctly: health=" + str(_player.health) + " expected=" + str(expected))
+
+
+func _setup_parry_test() -> void:
+	Input.action_release("block")
+	_place_dummy_in_front()
+	Input.action_press("block")
+
+
+func _check_parried_hit() -> void:
+	# 3 ticks after a fresh block press, still inside the parry window:
+	# no damage, and the dummy must be staggered.
+	var health_before: float = _player.health
+	_player.take_damage(20.0, _push_from_dummy(), _dummy)
+	if not is_equal_approx(_player.health, health_before):
+		failures.append("parried hit still damaged player: health=" + str(_player.health) + " before=" + str(health_before))
+	if _dummy.stagger_timer <= 0.0:
+		failures.append("parried hit did not stagger the dummy")
+
+
+func _check_dummy_strike() -> void:
+	if _dummy == null:
+		return
+	_place_dummy_in_front()
+	var health_before: float = _player.health
+	if not _dummy.strike_player():
+		failures.append("dummy strike_player() did not land at point-blank range")
+		return
+	var expected: float = health_before - _dummy.attack_damage
+	if not is_equal_approx(_player.health, expected):
+		failures.append("unguarded strike damage wrong: health=" + str(_player.health) + " expected=" + str(expected))
