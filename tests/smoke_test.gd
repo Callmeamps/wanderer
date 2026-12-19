@@ -159,6 +159,8 @@ func _check_player_structure(playground: Node) -> void:
 		failures.append("player camera exports unresolved (camera/camera_pivot/fps_camera)")
 	if playground.get_node_or_null("TestDummy") == null:
 		failures.append("playground missing TestDummy")
+	if playground.get_node_or_null("DebugHUD") == null:
+		failures.append("playground missing DebugHUD")
 
 
 func _check_input_actions() -> void:

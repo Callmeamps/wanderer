@@ -1,0 +1,11 @@
+[gd_scene load_steps=2 format=3 uid="d6e9f1a2c3b4a5f7"]
+
+[ext_resource path="res://scenes/actors/player/debug_hud.gd" type="Script" id=1]
+
+[node name="DebugHUD" type="CanvasLayer"]
+canvas_layer = 1000
+script = ExtResource(1)
+[node name="VBoxContainer" type="VBoxContainer" parent="."]
+anchor_preset = 7
+position = Vector2(12, 12)
+size = Vector2(260, 0)

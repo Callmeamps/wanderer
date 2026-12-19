@@ -1,8 +1,9 @@
-[gd_scene load_steps=6 format=3 uid="d6e9f1a2c3b4a5f6"]
+[gd_scene load_steps=7 format=3 uid="d6e9f1a2c3b4a5f6"]
 
 [ext_resource path="res://scenes/world/terrain_generator.gd" type="Script" id=1]
 [ext_resource path="res://scenes/actors/player/player.tscn" type="PackedScene" id=2]
 [ext_resource path="res://scenes/actors/enemy/test_dummy.tscn" type="PackedScene" id=3]
+[ext_resource path="res://scenes/actors/player/debug_hud.tscn" type="PackedScene" id=4]
 
 [sub_resource type="BoxMesh" id=1]
 size = Vector3(2, 2, 2)
@@ -44,3 +45,7 @@ position = Vector3(0, 2, 6)
 
 [node name="TestDummy" parent="." instance=ExtResource(3)]
 position = Vector3(2.5, 0.5, 0)
+
+[node name="DebugHUD" parent="." instance=ExtResource(4)]
+player_node = NodePath("Player")
+dummy_node = NodePath("TestDummy")

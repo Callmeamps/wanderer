@@ -35,7 +35,7 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Parry. *(Sandbox slice: a hit inside the 0.25s block-press window negates damage and staggers the attacker.)*
 - [x] Dash. *(Salvaged `air_dash` action; tuning is a working default.)*
 - [x] One attack and hit reaction. *(Sandbox slice: one melee sphere-query attack; dummy flashes, recoils, staggers and falls over at 0 HP. No animation/Aura yet.)*
-- [ ] Tuning/debug controls for combat values.
+- [x] Tuning/debug controls for combat values. *(DebugHUD overlay: live combat-state labels + runtime tuning keys for attack damage, player/dummy health; toggle F1.)*
 
 ### Phase 2 — Enemy roles and encounter loop
 - [ ] Basic enemy actor.

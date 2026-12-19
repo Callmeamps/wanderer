@@ -27,6 +27,7 @@ Exit code `0`.
 6. `toggle_camera()` switches TPS → FPS → TPS.
 7. Deterministic combat checks with aggression scripted off: a simulated `attack` damages the dummy by the player's configured amount; a held `block` (after the parry window) takes only chip damage; a hit inside the parry window deals no damage and staggers the dummy; the dummy's `strike_player()` damages an unguarded player by its configured amount.
 8. Terrain raycast probes at several off-centre points hit collision within tolerance of `Terrain.height_at_world`, validating the `HeightMapShape3D` data ordering/scale against the generated mesh grid.
+9. The playground contains a `DebugHUD` (`CanvasLayer`) with `player_node`/`dummy_node` exports wired to `Player`/`TestDummy`.
 
 ### Failure behaviour
 

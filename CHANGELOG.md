@@ -1,5 +1,12 @@
 # Changelog
 
+## 2026-12-19 — Phase 1 combat tuning/debug controls
+
+- Added `scenes/actors/player/debug_hud.gd` + `.tscn`: a minimal CanvasLayer debug overlay showing live player/dummy combat state (health, block, parry timer, hitstun, attack cooldown) with F1 toggle and runtime tuning keys (`+/-` attack damage, `0` reset player health, `9` damage player, `KP_ADD`/`KP_SUBTRACT` dummy health).
+- Instanced DebugHUD in `test_playground.tscn` with `player_node`/`dummy_node` NodePath exports wired to Player/TestDummy.
+- Extended `tests/smoke_test.gd` to verify DebugHUD presence. Verified `PASS` headless on Godot 4.8 stable.
+- Roadmap Phase 1 "Tuning/debug controls for combat values" checked.
+
 ## 2026-12-18 — Terrain generator test area (Phase 4 blockout start)
 
 - Added `scenes/world/terrain_generator.gd`: deterministic seeded FastNoiseLite heightfield (64m region, height/slope vertex colours, flattened centre, edge blend) generating its mesh and `HeightMapShape3D` collision on ready, with a `height_at_world()` query.
