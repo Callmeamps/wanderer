@@ -31,6 +31,7 @@ var _finished := false
 var _main: Node = null
 var _player: CharacterBody3D = null
 var _dummy: CharacterBody3D = null
+var _terrain: Node3D = null
 var _physics_ticks := 0
 var _move_start := Vector3.ZERO
 
@@ -44,6 +45,7 @@ func _process(_delta: float) -> bool:
 	if failures.is_empty():
 		_player = _main.get_node_or_null("TestPlayground/Player") as CharacterBody3D
 		_dummy = _main.get_node_or_null("TestPlayground/TestDummy") as CharacterBody3D
+		_terrain = _main.get_node_or_null("TestPlayground/Terrain") as Node3D
 		if _dummy != null:
 			_dummy.aggression_enabled = false
 	return false
@@ -105,11 +107,28 @@ func _check_main_scene() -> void:
 		failures.append("main scene did not instantiate TestPlayground")
 		return
 
-	var floor := playground.get_node_or_null("Floor")
-	if floor == null or not (floor is StaticBody3D):
-		failures.append("playground missing Floor StaticBody3D")
-	elif floor.get_node_or_null("CollisionShape3D") == null:
-		failures.append("Floor missing CollisionShape3D")
+	var terrain := playground.get_node_or_null("Terrain")
+	if terrain == null or not (terrain is StaticBody3D):
+		failures.append("playground missing Terrain StaticBody3D")
+	else:
+		var terrain_collision := terrain.get_node_or_null("TerrainCollision") as CollisionShape3D
+		if terrain_collision == null:
+			failures.append("Terrain missing TerrainCollision")
+		elif terrain_collision.shape == null:
+			failures.append("Terrain collision shape was not generated")
+		var terrain_mesh := terrain.get_node_or_null("TerrainMesh") as MeshInstance3D
+		if terrain_mesh == null or terrain_mesh.mesh == null:
+			failures.append("Terrain mesh was not generated")
+		else:
+			# Winding guard: generated normals must face up (+Y). The reverse
+			# winding averaged y ~= -0.98 and the mesh was culled from above.
+			var normals: PackedVector3Array = terrain_mesh.mesh.surface_get_arrays(0)[Mesh.ARRAY_NORMAL]
+			var normal_sum := Vector3.ZERO
+			for n in normals:
+				normal_sum += n
+			var avg_normal_y := normal_sum.y / maxf(float(normals.size()), 1.0)
+			if normals.is_empty() or avg_normal_y < 0.5:
+				failures.append("terrain normals face down (avg y=" + str(avg_normal_y) + "), winding backwards")
 
 	if playground.get_node_or_null("DirectionalLight3D") == null:
 		failures.append("playground missing DirectionalLight3D")
@@ -134,6 +153,10 @@ func _check_player_structure(playground: Node) -> void:
 		failures.append("CameraPivot missing TPSCamera")
 	if player.get_node_or_null("FPSCamera") == null:
 		failures.append("Player missing sibling FPSCamera")
+	# The NodePath exports must resolve at runtime; if they are null, pitch
+	# is written to nothing and vertical mouse-look silently does nothing.
+	if player.get("camera_pivot") == null or player.get("camera") == null or player.get("fps_camera") == null:
+		failures.append("player camera exports unresolved (camera/camera_pivot/fps_camera)")
 	if playground.get_node_or_null("TestDummy") == null:
 		failures.append("playground missing TestDummy")
 
@@ -145,10 +168,12 @@ func _check_input_actions() -> void:
 
 
 func _check_settled_and_world_queries() -> void:
-	# Floor top is at y=0.5 (1-unit box centred on the origin); the body
-	# origin sits at the capsule bottom, so a settled player rests near 0.5.
-	if absf(_player.global_position.y - 0.5) > 0.6:
-		failures.append("player did not settle near floor top, y=" + str(_player.global_position.y))
+	# The player origin sits at the capsule bottom, so a settled player rests
+	# at the terrain height under its spawn point (flat centre, y=0).
+	var expected_y: float = _terrain.height_at_world(_player.global_position.x, _player.global_position.z)
+	if absf(_player.global_position.y - expected_y) > 0.6:
+		failures.append("player did not settle on terrain: y=" + str(_player.global_position.y) + " expected~" + str(expected_y))
+	_check_terrain_probes()
 	if not _player.is_on_floor():
 		failures.append("player not on floor after settling")
 
@@ -171,6 +196,29 @@ func _check_settled_and_world_queries() -> void:
 			failures.append("grapple query did not return a SurfaceHit")
 
 
+func _check_terrain_probes() -> void:
+	# Raycast probes prove HeightMapShape3D collision aligns with the
+	# generated mesh/heights (guards the row-major map_data ordering and the
+	# collision-node spacing scale). Tolerance covers triangle vs bilinear
+	# interpolation differences on slopes.
+	if _terrain == null or not _terrain.has_method("height_at_world"):
+		failures.append("terrain height_at_world unavailable")
+		return
+	var space_state := _player.get_world_3d().direct_space_state
+	var exclude: Array[RID] = [_player.get_rid()]
+	if _dummy != null:
+		exclude.append(_dummy.get_rid())
+	for probe in [Vector2(12, 8), Vector2(-14, -6), Vector2(18, -14), Vector2(-8, 16), Vector2(0, -20)]:
+		var expected: float = _terrain.height_at_world(probe.x, probe.y)
+		var from := Vector3(probe.x, expected + 10.0, probe.y)
+		var query := PhysicsRayQueryParameters3D.create(from, Vector3(probe.x, expected - 10.0, probe.y), 1, exclude)
+		var hit := space_state.intersect_ray(query)
+		if hit.is_empty():
+			failures.append("terrain probe missed collision at " + str(probe))
+		elif absf(hit["position"].y - expected) > 0.75:
+			failures.append("terrain probe mismatch at " + str(probe) + ": hit y=" + str(hit["position"].y) + " expected~" + str(expected))
+
+
 func _check_movement_and_camera() -> void:
 	var displacement := _move_start - _player.global_position
 	# Forward is -Z for the unrotated player; ~0.75s of walking must move it.
@@ -191,6 +239,19 @@ func _check_movement_and_camera() -> void:
 	else:
 		failures.append("camera toggle unavailable (missing pivot/toggle/FPS camera)")
 
+	# Vertical look: a downward mouse delta must pitch the pivot (and the
+	# pitch must persist, not reset on the next frame).
+	if pivot != null:
+		var saved_pitch: float = _player.look_pitch
+		var saved_pivot_x: float = pivot.rotation.x
+		_player.pending_look_delta = Vector2(0.0, 200.0)
+		_player._apply_pending_look()
+		if not is_equal_approx(pivot.rotation.x, saved_pivot_x - 200.0 * _player.mouse_sensitivity):
+			failures.append("vertical mouse-look did not pitch CameraPivot: rot.x=" + str(pivot.rotation.x) + " expected~" + str(saved_pivot_x - 0.5))
+		_player.look_pitch = saved_pitch
+		pivot.rotation.x = saved_pivot_x
+		_player.pending_look_delta = Vector2.ZERO
+
 
 # --- Combat checks (wanderer-hor). Deterministic: positions are scripted and
 # hits are delivered through the same public take_damage/strike_player APIs
@@ -205,7 +266,8 @@ func _place_dummy_in_front(distance := 1.6) -> void:
 	_dummy.hitstun_timer = 0.0
 	_dummy.stagger_timer = 0.0
 	_dummy.global_position = _player.global_position + facing * distance
-	_dummy.global_position.y = 0.5
+	var ground_y: float = _terrain.height_at_world(_dummy.global_position.x, _dummy.global_position.z) if _terrain != null else 0.5
+	_dummy.global_position.y = ground_y + 0.2
 	# Face back toward the player (dummy forward is -Z of its own basis).
 	_dummy.rotation = Vector3(0.0, atan2(facing.x, facing.z), 0.0)
 

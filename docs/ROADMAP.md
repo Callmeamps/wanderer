@@ -55,7 +55,7 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [ ] Separate character level, cultivation and individual proficiency data.
 
 ### Phase 4 — Exploration and resource discovery
-- [ ] Traversable environment blockout.
+- [x] Traversable environment blockout. *(Simple seeded terrain generator, wanderer-49v: 64m heightfield test region with flattened centre, now the playground test area. Real region/world generation remains future work.)*
 - [ ] Interactable resource.
 - [ ] Item pickup and inventory.
 - [ ] One point of interest/discovery.

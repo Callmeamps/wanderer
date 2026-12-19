@@ -163,6 +163,15 @@ func _ready() -> void:
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform
 	_setup_tether_visual()
+	# Fall back to the scene layout if the NodePath exports did not resolve
+	# (e.g. a hand-edited .tscn missing node_paths): without a pitch node,
+	# mouse-look yaw works but pitch silently writes to null.
+	if camera_pivot == null:
+		camera_pivot = get_node_or_null("CameraPivot") as Node3D
+	if camera == null and camera_pivot != null:
+		camera = camera_pivot.get_node_or_null("TPSCamera") as Camera3D
+	if fps_camera == null:
+		fps_camera = get_node_or_null("FPSCamera") as Camera3D
 	look_yaw = rotation.y
 	var pitch_node := _get_pitch_node()
 	if pitch_node != null:
@@ -204,6 +213,7 @@ func _unhandled_input(event: InputEvent) -> void:
 	# the camera controller only handles ADS/zoom and TPS<->FPS switching.
 	if event is InputEventMouseMotion and Input.mouse_mode == Input.MOUSE_MODE_CAPTURED:
 		pending_look_delta += event.relative
+		_apply_pending_look()
 	elif event is InputEventKey and event.pressed and event.keycode == KEY_ESCAPE:
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and Input.mouse_mode == Input.MOUSE_MODE_VISIBLE:

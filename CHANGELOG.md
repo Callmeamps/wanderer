@@ -1,5 +1,11 @@
 # Changelog
 
+## 2026-12-18 — Terrain generator test area (Phase 4 blockout start)
+
+- Added `scenes/world/terrain_generator.gd`: deterministic seeded FastNoiseLite heightfield (64m region, height/slope vertex colours, flattened centre, edge blend) generating its mesh and `HeightMapShape3D` collision on ready, with a `height_at_world()` query.
+- Replaced the playground box floor with the generated terrain; spawn/combat centre stays flat. Smoke test now checks terrain generation, settled height against `height_at_world`, and off-centre raycast probes validating collision alignment. Verified `PASS` headless.
+- Roadmap Phase 4 "traversable environment blockout" checked; real world generation remains future work.
+
 ## 2026-12-18 — Phase 1 combat sandbox: block, parry, one attack
 
 - Player gains health/damage reception, one melee attack (`attack`: LMB/J, sphere query on the enemy layer with lunge), held block with chip damage and knockback (`block`: RMB/K), and parry (hit inside the 0.25s block-press window negates damage and staggers the attacker). All values are exported working defaults; no animation/hit-stop/Aura yet.

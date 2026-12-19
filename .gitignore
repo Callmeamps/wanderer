@@ -7,3 +7,9 @@
 # Godot editor metadata (local, not part of the project)
 .godot/
 *.uid
+
+# Handoffs - never commit handoff documents
+handoffs/
+
+# Handoffs - never commit handoff documents
+docs/handoffs/
