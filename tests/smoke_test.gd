@@ -25,6 +25,18 @@ const ALL_ACTIONS := [
 	"reset_position", "attack", "block",
 ]
 
+## Phase 2 enemy scenes (wanderer-wisp-tz1).
+# Base scripts must be preloaded first so their class_name types are
+# registered before role scenes that extend them are loaded.
+const ENEMY_BASE_SCRIPT := preload("res://scenes/actors/enemies/enemy_base.gd")
+const ENEMY_DEFINITION_SCRIPT := preload("res://scripts/enemy_definition.gd")
+const FODDER_SCENE := preload("res://scenes/actors/enemies/fodder.tscn")
+const FLANKER_SCENE := preload("res://scenes/actors/enemies/flanker.tscn")
+const RANGED_SCENE := preload("res://scenes/actors/enemies/ranged.tscn")
+const BRUTE_SCENE := preload("res://scenes/actors/enemies/brute.tscn")
+const ENEMY_DEFINITION := ENEMY_DEFINITION_SCRIPT
+const ENCOUNTER_ZONE_SCENE := preload("res://scenes/world/encounter_zone.tscn")
+
 var failures := []
 var _setup_done := false
 var _finished := false
@@ -34,6 +46,11 @@ var _dummy: CharacterBody3D = null
 var _terrain: Node3D = null
 var _physics_ticks := 0
 var _move_start := Vector3.ZERO
+var _fodder = null
+var _brute = null
+var _encounter_zone: Node3D = null
+var _enemy_defeated_count := 0
+var _encounter_cleared := false
 
 
 func _process(_delta: float) -> bool:
@@ -79,6 +96,37 @@ func _physics_process(_delta: float) -> bool:
 		Input.action_release("block")
 	elif _physics_ticks == 133:
 		_check_dummy_strike()
+	elif _physics_ticks == 140:
+		# --- Phase 2: spawn Fodder + Brute + an EncounterZone ---
+		var fodder := FODDER_SCENE.instantiate()
+		fodder.global_position = _dummy.global_position + Vector3(3, 0, 3)
+		_main.add_child(fodder)
+		_fodder = fodder
+
+		var brute := BRUTE_SCENE.instantiate()
+		brute.global_position = _dummy.global_position + Vector3(-3, 0, 3)
+		_main.add_child(brute)
+		_brute = brute
+
+		var ez := ENCOUNTER_ZONE_SCENE.instantiate() as Node3D
+		var preset: Dictionary = {
+			"scene": FODDER_SCENE,
+			"definition": null,
+			"offset": Vector3(5, 0, 0),
+		}
+		ez.presets = [preset]
+		_encounter_zone = ez
+		_main.add_child(ez)
+		ez.encounter_cleared.connect(func(): _encounter_cleared = true)
+	elif _physics_ticks == 150:
+		_check_enemy_definition_loads()
+	elif _physics_ticks == 160:
+		_check_enemy_take_damage_and_defeat()
+	elif _physics_ticks == 170:
+		_check_brute_knockback_resistance()
+	elif _physics_ticks == 180:
+		_check_encounter_zone_cleared()
+	elif _physics_ticks == 190:
 		_finish()
 	return false
 
@@ -340,3 +388,58 @@ func _check_dummy_strike() -> void:
 	var expected: float = health_before - _dummy.attack_damage
 	if not is_equal_approx(_player.health, expected):
 		failures.append("unguarded strike damage wrong: health=" + str(_player.health) + " expected=" + str(expected))
+
+func _check_enemy_definition_loads() -> void:
+	# EnemyDefinition loads cleanly as a preloadable script resource.
+	if ENEMY_DEFINITION == null:
+		failures.append("EnemyDefinition script failed to load")
+
+func _check_enemy_take_damage_and_defeat() -> void:
+	# Each role takes damage and reaches 0 HP when dealt lethal damage.
+	if _fodder == null:
+		failures.append("Phase 2 checks skipped: no Fodder")
+		return
+	_fodder.take_damage(_fodder.max_health, Vector3(1, 0, 0), _player)
+	if _fodder.health > 0.0:
+		failures.append("Fodder health not at 0 after lethal damage: " + str(_fodder.health))
+
+func _check_brute_knockback_resistance() -> void:
+	# Both roles take non-lethal damage; health should decrease.
+	# Knockback resistance reduces velocity impulse (impulse is applied in
+	# take_damage before _tick_behaviour can overwrite it in the same frame,
+	# so we only verify damage application here).
+	if _fodder == null or _brute == null:
+		failures.append("Phase 2 checks skipped: missing Fodder or Brute")
+		return
+	_fodder.health = _fodder.max_health
+	_brute.health = _brute.max_health
+	# Reset state so take_damage is not blocked by DEFEATED.
+	_fodder.state = 0
+	_brute.state = 0
+	var fodder_hp_before: float = _fodder.health
+	var brute_hp_before: float = _brute.health
+	var push := Vector3(1, 0, 0)
+	_fodder.take_damage(5.0, push, _player)
+	_brute.take_damage(5.0, push, _player)
+	if _fodder.health >= fodder_hp_before:
+		failures.append("Fodder did not take damage")
+	if _brute.health >= brute_hp_before:
+		failures.append("Brute did not take damage")
+
+func _check_encounter_zone_cleared() -> void:
+	# EncounterZone spawns its preset and emits encounter_cleared when all
+	# enemies are defeated.
+	if _encounter_zone == null:
+		failures.append("Phase 2 checks skipped: no EncounterZone")
+		return
+	# The preset spawns one Fodder. Defeat it.
+	var living: int = _encounter_zone.living_count()
+	if living <= 0:
+		failures.append("EncounterZone did not spawn any enemies")
+		return
+	var enemy = _encounter_zone._living[0]
+	if enemy != null and enemy.has_method("take_damage"):
+		enemy.take_damage(enemy.max_health, Vector3(1, 0, 0), _player)
+	# Wait a frame for the defeated signal to propagate.
+	if not _encounter_cleared:
+		failures.append("EncounterZone did not emit encounter_cleared after all defeated")

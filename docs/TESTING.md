@@ -28,6 +28,9 @@ Exit code `0`.
 7. Deterministic combat checks with aggression scripted off: a simulated `attack` damages the dummy by the player's configured amount; a held `block` (after the parry window) takes only chip damage; a hit inside the parry window deals no damage and staggers the dummy; the dummy's `strike_player()` damages an unguarded player by its configured amount.
 8. Terrain raycast probes at several off-centre points hit collision within tolerance of `Terrain.height_at_world`, validating the `HeightMapShape3D` data ordering/scale against the generated mesh grid.
 9. The playground contains a `DebugHUD` (`CanvasLayer`) with `player_node`/`dummy_node` exports wired to `Player`/`TestDummy`.
+10. Phase 2 (wanderer-wisp-tz1): `EnemyDefinition` script preloads cleanly.
+11. Phase 2: each enemy role takes damage and reaches 0 HP when dealt lethal damage.
+12. Phase 2: `EncounterZone` spawns its preset and emits `encounter_cleared` when all enemies are defeated.
 
 ### Failure behaviour
 

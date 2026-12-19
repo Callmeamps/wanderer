@@ -122,6 +122,10 @@ signal health_changed(current: float, maximum: float)
 signal hit_landed(target: Object)
 signal blocked_hit(amount: float)
 signal parried_hit(source: Object)
+## Perfect parry: the hit lands within the tight perfect_parry_window after
+## block is pressed. The attack is negated and, for projectiles, reflected
+## back at the shooter. Connected by the projectile system in Phase 2.
+signal perfect_parried_hit(source: Object, push_direction: Vector3)
 signal died
 
 @export_group("Combat (Phase 1 sandbox)")
@@ -135,6 +139,9 @@ signal died
 @export var attack_lunge_speed := 3.0
 @export var block_chip_fraction := 0.1
 @export var parry_window := 0.25
+## Tight window (seconds) after pressing block in which a parry counts as
+## perfect (reflect) rather than a mere deflect. WORKING DEFAULT.
+@export var perfect_parry_window := 0.08
 @export var block_speed_multiplier := 0.35
 @export var hit_knockback_speed := 10.0
 @export var block_knockback_speed := 6.0
@@ -143,6 +150,9 @@ const ENEMY_MASK := 4
 var health := 100.0
 var attack_cooldown_timer := 0.0
 var parry_timer := 0.0
+## Counts down from perfect_parry_window when block is pressed; a hit landing
+## while this is > 0 is a perfect parry (reflect).
+var perfect_parry_timer := 0.0
 var hitstun_timer := 0.0
 var is_blocking := false
 
@@ -236,6 +246,8 @@ func _physics_process(delta: float) -> void:
 	# Defence timing: pressing block opens the parry window; holding it blocks.
 	if Input.is_action_just_pressed("block"):
 		parry_timer = parry_window
+		perfect_parry_timer = perfect_parry_window
+	perfect_parry_timer = maxf(0.0, perfect_parry_timer - delta)
 	is_blocking = Input.is_action_pressed("block") and hitstun_timer <= 0.0
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and not is_blocking and hitstun_timer <= 0.0 and controls_enabled:
 		_perform_attack()
@@ -699,7 +711,19 @@ func take_damage(amount: float, push_direction: Vector3, source: Object = null) 
 	if push.length_squared() > 0.0001:
 		push = push.normalized()
 
+	if perfect_parry_timer > 0.0:
+		# Perfect parry: negate damage, stagger the attacker, and reflect the
+		# attack back at the shooter (projectiles connect to
+		# perfect_parried_hit to reverse themselves in Phase 2).
+		parry_timer = 0.0
+		perfect_parry_timer = 0.0
+		perfect_parried_hit.emit(source, push)
+		if source != null and source.has_method("stagger"):
+			source.stagger(1.5)
+		return
+
 	if parry_timer > 0.0:
+		# Regular parry: deflect — negate damage, knock back the attacker.
 		parry_timer = 0.0
 		velocity.x += push.x * block_knockback_speed * 0.5
 		velocity.z += push.z * block_knockback_speed * 0.5

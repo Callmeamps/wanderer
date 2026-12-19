@@ -1,5 +1,18 @@
 # Changelog
 
+## 2026-12-19 — Phase 2 enemy roles and encounter loop
+
+- Added `scripts/enemy_definition.gd`: immutable read-only `EnemyDefinition` Resource with identity, roles, stats, timing, presentation and reward fields.
+- Added `scenes/actors/enemies/enemy_base.gd` + `.tscn`: shared `CharacterBody3D` base with state machine (IDLE/APPROACH/TELEGRAPH/ATTACK/RECOVER/HITSTUN/STAGGERED/DEFEATED), `take_damage/stagger/defeated` API, hit flash + HealthLabel, ally-separation helper.
+- Added `scenes/actors/enemies/fodder.gd` + `.tscn`: low-HP role with straight approach, telegraph and short melee lunge.
+- Added `scenes/actors/enemies/flanker.gd` + `.tscn`: fast role with orbit/strafe approach, dash-in strike, hop-back cooldown.
+- Added `scenes/actors/enemies/ranged.gd` + `.tscn` and `scenes/combat/enemy_projectile.gd` + `.tscn`: maintains preferred range, telegraphs aim, fires a projectile that calls `player.take_damage(...)`; projectile supports perfect-parry reflect.
+- Added `scenes/actors/enemies/brute.gd` + `.tscn`: high-HP role with high knockback resistance, long telegraph, wide AoE/cleave sphere hit.
+- Added `scenes/world/encounter_zone.gd` + `.tscn`: spawns preset enemy arrays, tracks living enemies via `defeated` signal, emits `encounter_cleared`, provides `reset()` helper.
+- Player parry design decision: parries deflect (negate damage + stagger attacker); perfect parries reflect (negate damage + reverse projectile back at shooter via `perfect_parried_hit` signal).
+- Extended `tests/smoke_test.gd` with Phase 2 checks: EnemyDefinition load, enemy take_damage/defeat, EncounterZone spawn + `encounter_cleared`. Verified `PASS` headless on Godot 4.8 stable.
+- Roadmap Phase 2 checkboxes checked.
+
 ## 2026-12-19 — Phase 1 combat tuning/debug controls
 
 - Added `scenes/actors/player/debug_hud.gd` + `.tscn`: a minimal CanvasLayer debug overlay showing live player/dummy combat state (health, block, parry timer, hitstun, attack cooldown) with F1 toggle and runtime tuning keys (`+/-` attack damage, `0` reset player health, `9` damage player, `KP_ADD`/`KP_SUBTRACT` dummy health).

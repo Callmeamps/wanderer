@@ -38,12 +38,12 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Tuning/debug controls for combat values. *(DebugHUD overlay: live combat-state labels + runtime tuning keys for attack damage, player/dummy health; toggle F1.)*
 
 ### Phase 2 — Enemy roles and encounter loop
-- [ ] Basic enemy actor.
-- [ ] Fodder behaviour.
-- [ ] One pressure role (flanker or ranged).
-- [ ] One contrasting role (brute or support).
-- [ ] Hit reactions and defeat flow.
-- [ ] Fixed encounter test combinations.
+- [x] Basic enemy actor.
+- [x] Fodder behaviour.
+- [x] One pressure role (flanker or ranged).
+- [x] One contrasting role (brute or support).
+- [x] Hit reactions and defeat flow.
+- [x] Fixed encounter test combinations.
 
 ### Phase 3 — Aura, techniques and progression
 - [ ] One Aura pool.

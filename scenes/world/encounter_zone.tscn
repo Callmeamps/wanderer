@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3 uid="07182a3a4b5c6d7e"]
+
+[ext_resource path="res://scenes/world/encounter_zone.gd" type="Script" id=1]
+
+[node name="EncounterZone" type="Node3D"]
+script = ExtResource(1)
