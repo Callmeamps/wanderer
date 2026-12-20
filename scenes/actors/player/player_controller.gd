@@ -156,6 +156,18 @@ var perfect_parry_timer := 0.0
 var hitstun_timer := 0.0
 var is_blocking := false
 
+## Phase 3: Aura & Technique (working default).
+## Aura is the one supernatural resource; no separate mana pools.
+## Cultivation, character level and technique proficiency are separate
+## dimensions and are tracked on Progression / LearnedTechnique respectively.
+var aura_pool: AuraPool = null
+## The one learned technique. Acquired at runtime; usable immediately.
+## nil until acquired (Phase 3 grants none by default).
+var learned_technique: LearnedTechnique = null
+
+signal aura_changed(current: float, maximum: float)
+signal technique_used(technique_id: String)
+
 @onready var _health_label: Label3D = $HealthLabel
 # Salvage note (wanderer-b2d): pilot/suit/horde/race/mount/grab state from the
 # source prototype was stripped as unrelated to Wanderer; only the movement,
@@ -169,6 +181,8 @@ func _get_pitch_node() -> Node3D:
 func _ready() -> void:
 	add_to_group("player")
 	health = max_health
+	aura_pool = AuraPool.new()
+	aura_pool.changed.connect(_on_aura_changed)
 	_update_health_label()
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform
@@ -243,6 +257,8 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
 	parry_timer = maxf(0.0, parry_timer - delta)
 	hitstun_timer = maxf(0.0, hitstun_timer - delta)
+	if aura_pool != null:
+		aura_pool.recover(delta)
 	# Defence timing: pressing block opens the parry window; holding it blocks.
 	if Input.is_action_just_pressed("block"):
 		parry_timer = parry_window
@@ -251,6 +267,8 @@ func _physics_process(delta: float) -> void:
 	is_blocking = Input.is_action_pressed("block") and hitstun_timer <= 0.0
 	if Input.is_action_just_pressed("attack") and attack_cooldown_timer <= 0.0 and not is_blocking and hitstun_timer <= 0.0 and controls_enabled:
 		_perform_attack()
+	if Input.is_action_just_pressed("technique_1") and learned_technique != null and hitstun_timer <= 0.0 and controls_enabled:
+		_perform_technique()
 	dash_cooldown_timer = maxf(0.0, dash_cooldown_timer - delta)
 	wall_reattach_cooldown = maxf(0.0, wall_reattach_cooldown - delta)
 	auto_wall_run_timer = maxf(0.0, auto_wall_run_timer - delta)
@@ -699,6 +717,41 @@ func _perform_attack() -> void:
 			target.take_damage(attack_damage, facing, self)
 			hit_landed.emit(target)
 			break
+
+
+## Phase 3 technique: an Aura-gated strike. Costs Aura, applies damage via
+## take_damage, and improves the learned technique's proficiency through use.
+## Aura cost/recovery and damage are working defaults, not final balance.
+func _perform_technique() -> void:
+	if learned_technique == null or aura_pool == null:
+		return
+	var cost := learned_technique.definition.aura_cost
+	if not aura_pool.spend(cost):
+		return  # insufficient Aura
+	var facing := -global_transform.basis.z
+	facing.y = 0.0
+	facing = facing.normalized()
+	var space_state := get_world_3d().direct_space_state
+	var sphere := SphereShape3D.new()
+	sphere.radius = 0.9
+	var query := PhysicsShapeQueryParameters3D.new()
+	query.shape = sphere
+	query.transform = Transform3D(Basis.IDENTITY, global_position + Vector3.UP * 1.0 + facing * attack_range * 0.6)
+	query.collision_mask = ENEMY_MASK
+	query.exclude = [get_rid()]
+	for hit in space_state.intersect_shape(query):
+		var target: Object = hit["collider"]
+		if target != null and target.has_method("take_damage"):
+			target.take_damage(attack_damage, facing, self)
+			hit_landed.emit(target)
+			break
+	learned_technique.improve()
+	technique_used.emit(learned_technique.definition.id)
+	aura_changed.emit(aura_pool.current, aura_pool.max_aura)
+
+
+func _on_aura_changed(current: float, maximum: float) -> void:
+	aura_changed.emit(current, maximum)
 
 
 ## Receive a hit. `push_direction` is the direction the hit pushes the player

@@ -21,7 +21,7 @@ Exit code `0`.
 
 1. `res://scenes/main/main.tscn` loads and instantiates `res://scenes/world/test_playground.tscn`.
 2. The playground contains a generated `Terrain` (`StaticBody3D`) with generated mesh and `HeightMapShape3D` collision, a `DirectionalLight3D`, and a `Camera3D`.
-3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right`, `move_jump`, plus the salvaged-prototype actions (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in`, `grapple_reel_out`, `grapple_reel_full`, `wall_run`, `reset_position`) and the combat actions (`attack`, `block`).
+3. The Input Map defines `move_forward`, `move_backward`, `move_left`, `move_right`, `move_jump`, plus the salvaged-prototype actions (`aim`, `toggle_camera`, `sprint`, `slide`, `air_dash`, `grapple`, `grapple_reel_in`, `grapple_reel_out`, `grapple_reel_full`, `wall_run`, `reset_position`) and the combat actions (`attack`, `block`, `technique_1`).
 4. The playground's `Player` (`CharacterBody3D`) has its collision shape, `CameraPivot` spring arm with `TPSCamera`, and sibling `FPSCamera`; the playground also contains the combat `TestDummy`.
 5. Over real physics frames the player settles onto the floor, the `WorldInteraction` wall/grapple queries return `SurfaceHit` results without error, and simulated `move_forward` input walks the player across flat ground.
 6. `toggle_camera()` switches TPS → FPS → TPS.
@@ -31,6 +31,9 @@ Exit code `0`.
 10. Phase 2 (wanderer-wisp-tz1): `EnemyDefinition` script preloads cleanly.
 11. Phase 2: each enemy role takes damage and reaches 0 HP when dealt lethal damage.
 12. Phase 2: `EncounterZone` spawns its preset and emits `encounter_cleared` when all enemies are defeated.
+13. Phase 3 (wanderer-rf2): the player holds an `AuraPool`; `spend()` deducts Aura and rejects insufficient funds, and tick-based `recover()` restores Aura up to the `max_aura` cap.
+14. Phase 3: a `TechniqueDefinition` plus `LearnedTechnique` start at compatibility-based proficiency; `improve()` raises proficiency through use, capped at 1.0.
+15. Phase 3: `Progression` tracks `level` and `cultivation` as separate dimensions; individual technique proficiency lives on `LearnedTechnique`, not on `Progression`.
 
 ### Failure behaviour
 

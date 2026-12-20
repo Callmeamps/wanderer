@@ -46,13 +46,13 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Fixed encounter test combinations.
 
 ### Phase 3 — Aura, techniques and progression
-- [ ] One Aura pool.
-- [ ] Aura cost and recovery.
-- [ ] One Aura technique.
-- [ ] Technique acquisition.
-- [ ] Compatibility-based starting proficiency.
-- [ ] Proficiency improvement through use.
-- [ ] Separate character level, cultivation and individual proficiency data.
+- [x] One Aura pool.
+- [x] Aura cost and recovery.
+- [x] One Aura technique.
+- [x] Technique acquisition.
+- [x] Compatibility-based starting proficiency.
+- [x] Proficiency improvement through use.
+- [x] Separate character level, cultivation and individual proficiency data.
 
 ### Phase 4 — Exploration and resource discovery
 - [x] Traversable environment blockout. *(Simple seeded terrain generator, wanderer-49v: 64m heightfield test region with flattened centre, now the playground test area. Real region/world generation remains future work.)*

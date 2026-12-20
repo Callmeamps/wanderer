@@ -22,7 +22,7 @@ const ALL_ACTIONS := [
 	"move_forward", "move_backward", "move_left", "move_right", "move_jump",
 	"aim", "toggle_camera", "sprint", "slide", "air_dash", "grapple",
 	"grapple_reel_in", "grapple_reel_out", "grapple_reel_full", "wall_run",
-	"reset_position", "attack", "block",
+	"reset_position", "attack", "block", "technique_1",
 ]
 
 ## Phase 2 enemy scenes (wanderer-wisp-tz1).
@@ -36,6 +36,12 @@ const RANGED_SCENE := preload("res://scenes/actors/enemies/ranged.tscn")
 const BRUTE_SCENE := preload("res://scenes/actors/enemies/brute.tscn")
 const ENEMY_DEFINITION := ENEMY_DEFINITION_SCRIPT
 const ENCOUNTER_ZONE_SCENE := preload("res://scenes/world/encounter_zone.tscn")
+
+## Phase 3 scripts (wanderer-rf2).
+const AURA_POOL_SCRIPT := preload("res://scripts/aura_pool.gd")
+const TECHNIQUE_DEFINITION_SCRIPT := preload("res://scripts/technique_definition.gd")
+const LEARNED_TECHNIQUE_SCRIPT := preload("res://scripts/learned_technique.gd")
+const PROGRESSION_SCRIPT := preload("res://scripts/progression.gd")
 
 var failures := []
 var _setup_done := false
@@ -51,6 +57,11 @@ var _brute = null
 var _encounter_zone: Node3D = null
 var _enemy_defeated_count := 0
 var _encounter_cleared := false
+
+## Phase 3 (wanderer-rf2).
+var _aura_pool: AuraPool = null
+var _learned_technique: LearnedTechnique = null
+var _progression: Progression = null
 
 
 func _process(_delta: float) -> bool:
@@ -127,8 +138,73 @@ func _physics_process(_delta: float) -> bool:
 	elif _physics_ticks == 180:
 		_check_encounter_zone_cleared()
 	elif _physics_ticks == 190:
+		_check_aura_pool_spend_and_recover()
+	elif _physics_ticks == 200:
+		_check_technique_learning_and_proficiency()
+	elif _physics_ticks == 210:
+		_check_progression_separate()
+	elif _physics_ticks == 220:
 		_finish()
 	return false
+
+
+# --- Phase 3 checks (wanderer-rf2). Deterministic: exercise the Aura pool,
+# technique definition/instance, and progression data directly through the
+# player and freshly constructed instances. ---
+
+func _check_aura_pool_spend_and_recover() -> void:
+	_aura_pool = _player.aura_pool
+	if _aura_pool == null:
+		failures.append("Player has no AuraPool")
+		return
+	var cost := 30.0
+	if not _aura_pool.spend(cost):
+		failures.append("AuraPool.spend() failed with sufficient Aura")
+		return
+	if not is_equal_approx(_aura_pool.current, _aura_pool.max_aura - cost):
+		failures.append("AuraPool did not deduct cost: current=" + str(_aura_pool.current))
+	# Insufficient funds must be rejected.
+	if _aura_pool.spend(_aura_pool.max_aura + 10.0):
+		failures.append("AuraPool.spend() accepted more than current Aura")
+	# Recovery is capped at capacity.
+	_aura_pool.current = 0.0
+	_aura_pool.recover(999.0)
+	if not is_equal_approx(_aura_pool.current, _aura_pool.max_aura):
+		failures.append("AuraPool.recover() exceeded cap: current=" + str(_aura_pool.current))
+
+
+func _check_technique_learning_and_proficiency() -> void:
+	var def := TechniqueDefinition.new()
+	def.id = "tech_aura_strike"
+	def.display_name = "Aura Strike"
+	def.aura_cost = 25.0
+	def.compatibility = 0.4
+	_learned_technique = LearnedTechnique.new(def, 0.4)
+	if _learned_technique.definition != def:
+		failures.append("LearnedTechnique did not store its definition")
+	if not is_equal_approx(_learned_technique.proficiency, 0.4):
+		failures.append("starting proficiency != compatibility: " + str(_learned_technique.proficiency))
+	var before := _learned_technique.proficiency
+	_learned_technique.improve()
+	if _learned_technique.proficiency <= before:
+		failures.append("proficiency did not improve with use")
+	if _learned_technique.proficiency > 1.0:
+		failures.append("proficiency exceeded 1.0: " + str(_learned_technique.proficiency))
+	_player.learned_technique = _learned_technique
+
+
+func _check_progression_separate() -> void:
+	_progression = Progression.new()
+	var level_before := _progression.level
+	var cult_before := _progression.cultivation
+	_progression.add_cultivation(10.0)
+	if _progression.level != level_before:
+		failures.append("cultivation changed character level (dimensions must stay separate)")
+	if _progression.cultivation <= cult_before:
+		failures.append("cultivation did not increase")
+	# Proficiency lives on the technique instance, not on Progression.
+	if _progression.has_method("get_proficiency") or _progression.has_method("set_proficiency"):
+		failures.append("Progression should not store technique proficiency")
 
 
 func _finish() -> void:

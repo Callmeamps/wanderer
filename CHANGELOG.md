@@ -1,5 +1,16 @@
 # Changelog
 
+## 2026-12-20 — Phase 3: Aura pool + one technique (wanderer-rf2)
+
+- Added `scripts/aura_pool.gd`: `AuraPool` RefCounted holding current Aura, `max_aura` capacity and `recovery_rate`; `spend(amount)` rejects insufficient funds; `recover(delta)` ticks recovery capped at capacity. Aura is the one supernatural resource — no separate mana pools.
+- Added `scripts/technique_definition.gd`: immutable read-only `TechniqueDefinition` Resource (id, display name, Aura cost, execution type, base effect, compatibility, proficiency modifiers, tags).
+- Added `scripts/learned_technique.gd`: `LearnedTechnique` RefCounted storing per-player proficiency (0..1) and use count; `improve()` applies diminishing-returns gains capped at 1.0.
+- Added `scripts/progression.gd`: `Progression` RefCounted tracking `level` and `cultivation` separately from technique proficiency.
+- Player gains `aura_pool` and `learned_technique`, `aura_changed`/`technique_used` signals, Aura recovery each physics frame, and `_perform_technique()` — an Aura-gated strike executed on the `technique_1` input (bound to `V`, working default).
+- Added Input Map action `technique_1` (key `V`, working default).
+- Extended `tests/smoke_test.gd` with Phase 3 checks: Aura pool spend/recover/cap; technique learn with compatibility-based starting proficiency and proficiency improvement through use; level/cultivation/proficiency separation. Verified `PASS` headless on Godot 4.8 stable.
+- Roadmap Phase 3 checkboxes checked.
+
 ## 2026-12-19 — Phase 2 enemy roles and encounter loop
 
 - Added `scripts/enemy_definition.gd`: immutable read-only `EnemyDefinition` Resource with identity, roles, stats, timing, presentation and reward fields.
