@@ -43,6 +43,11 @@ const TECHNIQUE_DEFINITION_SCRIPT := preload("res://scripts/technique_definition
 const LEARNED_TECHNIQUE_SCRIPT := preload("res://scripts/learned_technique.gd")
 const PROGRESSION_SCRIPT := preload("res://scripts/progression.gd")
 
+## Phase 4 (wanderer-ewr).
+const ITEM_DEFINITION_SCRIPT := preload("res://scripts/item_definition.gd")
+const INVENTORY_SCRIPT := preload("res://scripts/inventory.gd")
+const RESOURCE_DEPOSIT_SCENE := preload("res://scenes/world/resource_deposit.tscn")
+
 var failures := []
 var _setup_done := false
 var _finished := false
@@ -62,6 +67,12 @@ var _encounter_cleared := false
 var _aura_pool: AuraPool = null
 var _learned_technique: LearnedTechnique = null
 var _progression: Progression = null
+
+## Phase 4 (wanderer-ewr).
+## Built from the preloaded definitions below (class_name types resolve via
+## preload in this harness).
+var _item_def = null
+var _inventory = null
 
 
 func _process(_delta: float) -> bool:
@@ -143,7 +154,13 @@ func _physics_process(_delta: float) -> bool:
 		_check_technique_learning_and_proficiency()
 	elif _physics_ticks == 210:
 		_check_progression_separate()
-	elif _physics_ticks == 220:
+	elif _physics_ticks == 230:
+		_check_item_definition_loads()
+	elif _physics_ticks == 240:
+		_check_inventory_add_has_count_and_remove()
+	elif _physics_ticks == 250:
+		_check_resource_deposit_pickup()
+	elif _physics_ticks == 260:
 		_finish()
 	return false
 
@@ -205,6 +222,63 @@ func _check_progression_separate() -> void:
 	# Proficiency lives on the technique instance, not on Progression.
 	if _progression.has_method("get_proficiency") or _progression.has_method("set_proficiency"):
 		failures.append("Progression should not store technique proficiency")
+
+
+## Phase 4 checks (wanderer-ewr): item definitions, per-player inventory, and
+## deposit pickup. Deterministic and headless.
+
+func _check_item_definition_loads() -> void:
+	_item_def = ITEM_DEFINITION_SCRIPT.new()
+	_item_def.id = "item_aura_crystal"
+	_item_def.display_name = "Aura Crystal"
+	_item_def.stackable = true
+	_item_def.max_stack = 50
+	_item_def.description = "A shard of solidified Aura."
+	if _item_def.id != "item_aura_crystal":
+		failures.append("ItemDefinition did not store its id")
+	if not _item_def.stackable:
+		failures.append("ItemDefinition stackable default should be true")
+
+
+func _check_inventory_add_has_count_and_remove() -> void:
+	_inventory = INVENTORY_SCRIPT.new()
+	if _inventory.get_count("item_aura_crystal") != 0:
+		failures.append("new inventory should start empty")
+	_inventory.add("item_aura_crystal", 3)
+	if not _inventory.has("item_aura_crystal", 3):
+		failures.append("inventory.has() should report 3 held")
+	if _inventory.get_count("item_aura_crystal") != 3:
+		failures.append("inventory.get_count() should be 3 after add")
+	_inventory.add("item_aura_crystal", 2)
+	if _inventory.get_count("item_aura_crystal") != 5:
+		failures.append("inventory should stack repeated adds: " + str(_inventory.get_count("item_aura_crystal")))
+	if not _inventory.remove("item_aura_crystal", 2):
+		failures.append("inventory.remove() should succeed when enough held")
+	if _inventory.get_count("item_aura_crystal") != 3:
+		failures.append("inventory count should be 3 after removing 2")
+	if _inventory.remove("item_aura_crystal", 4):
+		failures.append("inventory.remove() should reject more than held")
+
+
+func _check_resource_deposit_pickup() -> void:
+	if _item_def == null or _player == null or _player.inventory == null:
+		failures.append("cannot run deposit pickup check (missing def/player/inventory)")
+		return
+	var deposit = RESOURCE_DEPOSIT_SCENE.instantiate()
+	deposit.definition = _item_def
+	deposit.amount = 2
+	_main.add_child(deposit)
+	# Headless: simulate the player standing in range (no real input available).
+	deposit._player_in_range = _player
+	var ok: bool = deposit.interact_with(_player)
+	if not ok:
+		failures.append("deposit.interact_with() should succeed when player in range")
+	elif not _player.inventory.has("item_aura_crystal", 2):
+		failures.append("deposit pickup should add its item to the player inventory")
+	if _player.inventory.get_count("item_aura_crystal") != 2:
+		failures.append("player inventory should hold 2 crystals after pickup: " + str(_player.inventory.get_count("item_aura_crystal")))
+	if not deposit.is_queued_for_deletion():
+		failures.append("deposit should queue itself for removal after pickup")
 
 
 func _finish() -> void:

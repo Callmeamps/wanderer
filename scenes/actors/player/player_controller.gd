@@ -2,6 +2,7 @@ class_name PlayerController
 extends CharacterBody3D
 
 const WorldInteraction := preload("res://scripts/world_interaction.gd")
+const Inventory := preload("res://scripts/inventory.gd")
 
 enum MovementMode {
 	GROUNDED,
@@ -165,6 +166,10 @@ var aura_pool: AuraPool = null
 ## nil until acquired (Phase 3 grants none by default).
 var learned_technique: LearnedTechnique = null
 
+## Phase 4: per-player inventory (working default). Held item counts keyed
+## by ItemDefinition.id. Mutable instance state; ItemDefinition is shared.
+var inventory: Inventory = null
+
 signal aura_changed(current: float, maximum: float)
 signal technique_used(technique_id: String)
 
@@ -183,6 +188,7 @@ func _ready() -> void:
 	health = max_health
 	aura_pool = AuraPool.new()
 	aura_pool.changed.connect(_on_aura_changed)
+	inventory = Inventory.new()
 	_update_health_label()
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform

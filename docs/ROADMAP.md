@@ -56,8 +56,8 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 
 ### Phase 4 — Exploration and resource discovery
 - [x] Traversable environment blockout. *(Simple seeded terrain generator, wanderer-49v: 64m heightfield test region with flattened centre, now the playground test area. Real region/world generation remains future work.)*
-- [ ] Interactable resource.
-- [ ] Item pickup and inventory.
+- [x] Interactable resource. *(ResourceDeposit scene, wanderer-ewr: Area3D deposit that yields an ItemDefinition into the player inventory on interact; working default, no persistence yet.)*
+- [x] Item pickup and inventory. *(Inventory RefCounted on the player; item_id -> count with add/has/remove; works with ResourceDeposit.)*
 - [ ] One point of interest/discovery.
 - [ ] Persistent discovery state.
 

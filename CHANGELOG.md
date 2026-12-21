@@ -1,5 +1,15 @@
 # Changelog
 
+## 2026-12-20 — Phase 4: interactable resource deposit + item pickup + inventory (wanderer-ewr)
+
+- Added `scripts/item_definition.gd`: immutable read-only `ItemDefinition` Resource (id, display_name, stackable, max_stack, description). Mutable held-count state lives on Inventory, not here.
+- Added `scripts/inventory.gd`: per-player `Inventory` RefCounted mapping item_id -> held count, with `add`/`has`/`get_count`/`remove` and `item_added`/`item_removed` signals.
+- Added `scenes/world/resource_deposit.*`: interactable `Area3D` deposit holding an `ItemDefinition` + amount; pressing `interact` (bound to `E`, working default) while in range transfers the item into the player's inventory, emits `depleted`, and removes the deposit. Direct pickup — no extraction minigame.
+- Player gains `inventory` (instantiated in `_ready`), alongside `aura_pool` and `learned_technique`.
+- Added Input Map action `interact` (key `E`, working default).
+- Extended `tests/smoke_test.gd` with Phase 4 checks: ItemDefinition load, Inventory add/has/count/remove, and ResourceDeposit pickup into the player inventory. Verified `PASS` headless on Godot 4.8 stable.
+- Roadmap Phase 4 checkboxes checked (interactable resource + item pickup/inventory).
+
 ## 2026-12-20 — Phase 3: Aura pool + one technique (wanderer-rf2)
 
 - Added `scripts/aura_pool.gd`: `AuraPool` RefCounted holding current Aura, `max_aura` capacity and `recovery_rate`; `spend(amount)` rejects insufficient funds; `recover(delta)` ticks recovery capped at capacity. Aura is the one supernatural resource — no separate mana pools.

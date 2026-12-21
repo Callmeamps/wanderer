@@ -34,6 +34,9 @@ Exit code `0`.
 13. Phase 3 (wanderer-rf2): the player holds an `AuraPool`; `spend()` deducts Aura and rejects insufficient funds, and tick-based `recover()` restores Aura up to the `max_aura` cap.
 14. Phase 3: a `TechniqueDefinition` plus `LearnedTechnique` start at compatibility-based proficiency; `improve()` raises proficiency through use, capped at 1.0.
 15. Phase 3: `Progression` tracks `level` and `cultivation` as separate dimensions; individual technique proficiency lives on `LearnedTechnique`, not on `Progression`.
+16. Phase 4 (wanderer-ewr): `ItemDefinition` script preloads cleanly with id/display_name/stackable fields.
+17. Phase 4: `Inventory.add` increases count, `has`/`get_count` reflect it, and `remove` rejects more than held.
+18. Phase 4: a `ResourceDeposit` transfers its item/amount into the player inventory on interact and queues itself for removal (depletes).
 
 ### Failure behaviour
 
