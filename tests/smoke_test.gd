@@ -48,6 +48,10 @@ const ITEM_DEFINITION_SCRIPT := preload("res://scripts/item_definition.gd")
 const INVENTORY_SCRIPT := preload("res://scripts/inventory.gd")
 const RESOURCE_DEPOSIT_SCENE := preload("res://scenes/world/resource_deposit.tscn")
 
+## Phase 4 extension (wanderer-ki9).
+const DISCOVERY_STATE_SCRIPT := preload("res://scripts/discovery_state.gd")
+const POINT_OF_INTEREST_SCENE := preload("res://scenes/world/point_of_interest.tscn")
+
 var failures := []
 var _setup_done := false
 var _finished := false
@@ -73,6 +77,10 @@ var _progression: Progression = null
 ## preload in this harness).
 var _item_def = null
 var _inventory = null
+
+## Phase 4 extension (wanderer-ki9).
+var _discovery_state = null
+var _poi = null
 
 
 func _process(_delta: float) -> bool:
@@ -161,6 +169,10 @@ func _physics_process(_delta: float) -> bool:
 	elif _physics_ticks == 250:
 		_check_resource_deposit_pickup()
 	elif _physics_ticks == 260:
+		_check_discovery_state_tracking()
+	elif _physics_ticks == 270:
+		_check_point_of_interest_discovery()
+	elif _physics_ticks == 280:
 		_finish()
 	return false
 
@@ -279,6 +291,54 @@ func _check_resource_deposit_pickup() -> void:
 		failures.append("player inventory should hold 2 crystals after pickup: " + str(_player.inventory.get_count("item_aura_crystal")))
 	if not deposit.is_queued_for_deletion():
 		failures.append("deposit should queue itself for removal after pickup")
+
+
+## Phase 4 extension checks (wanderer-ki9): discovery state + POI discovery.
+
+func _check_discovery_state_tracking() -> void:
+	_discovery_state = DISCOVERY_STATE_SCRIPT.new()
+	if _discovery_state.get_discovery_count() != 0:
+		failures.append("new discovery state should start empty")
+	if not _discovery_state.mark_discovered("poi_ancient_ruin", "Ancient Ruin"):
+		failures.append("mark_discovered() should return true for a new discovery")
+	if not _discovery_state.is_discovered("poi_ancient_ruin"):
+		failures.append("is_discovered() should report poi_ancient_ruin as discovered")
+	if _discovery_state.mark_discovered("poi_ancient_ruin", "Ancient Ruin"):
+		failures.append("mark_discovered() should return false for already-discovered POI")
+	var ids = _discovery_state.get_discovered_ids()
+	if ids.size() != 1 or !ids.has("poi_ancient_ruin"):
+		failures.append("get_discovered_ids() should contain poi_ancient_ruin")
+	# Snapshot/restore round-trip.
+	var snap: Dictionary = _discovery_state.snapshot()
+	var restored := DISCOVERY_STATE_SCRIPT.new()
+	restored.restore(snap)
+	if not restored.is_discovered("poi_ancient_ruin"):
+		failures.append("restored discovery state should retain discovered POI")
+	if restored.get_discovery_count() != 1:
+		failures.append("restored discovery count should be 1")
+
+func _check_point_of_interest_discovery() -> void:
+	if _player == null or _player.discovery_state == null:
+		failures.append("cannot run POI discovery check (missing player/discovery_state)")
+		return
+	_poi = POINT_OF_INTEREST_SCENE.instantiate()
+	_poi.id = "poi_shrine"
+	_poi.display_name = "Whispering Shrine"
+	_poi.description = "A place where Aura gathers."
+	_poi.global_position = _player.global_position + Vector3(0, 0, 2)
+	_main.add_child(_poi)
+	# Simulate the player entering the POI's area (headless: no physics body
+	# overlap available), so call discover() directly.
+	var ok: bool = _poi.discover(_player)
+	if not ok:
+		failures.append("poi.discover() should succeed for player in range")
+	if not _poi.is_discovered:
+		failures.append("poi.is_discovered should be true after discovery")
+	if not _player.discovery_state.is_discovered("poi_shrine"):
+		failures.append("player discovery_state should track poi_shrine")
+	# Re-discovery should be rejected.
+	if _poi.discover(_player):
+		failures.append("poi.discover() should return false for already-discovered POI")
 
 
 func _finish() -> void:

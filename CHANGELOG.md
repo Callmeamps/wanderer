@@ -1,5 +1,13 @@
 # Changelog
 
+## 2026-12-21 — Phase 4 extension: point of interest/discovery + persistent discovery state (wanderer-ki9)
+
+- Added `scripts/discovery_state.gd`: `DiscoveryState` RefCounted tracking discovered PointOfInterest IDs by stable id, with `mark_discovered`/`is_discovered`/`get_discovered_ids` and `snapshot()`/`restore()` for save/load persistence. Emits `discovery_added` signal.
+- Added `scenes/world/point_of_interest.gd` + `.tscn`: discoverable `Area3D` POI with `id`/`display_name`/`description` exports; entering its area marks it discovered on the player's `DiscoveryState` and emits `discovered`. Re-discovery is rejected.
+- Player (`player_controller.gd`) gains `discovery_state` (instantiated in `_ready`), alongside `aura_pool`/`inventory`/`learned_technique`.
+- Extended `tests/smoke_test.gd` with Phase 4 extension checks: DiscoveryState mark/is/get/snapshot-restore round-trip, and PointOfInterest discover/re-discover flow. Verified `PASS` headless on Godot 4.8 stable.
+- Roadmap Phase 4 checkboxes checked: One point of interest/discovery, Persistent discovery state.
+
 ## 2026-12-20 — Phase 4: interactable resource deposit + item pickup + inventory (wanderer-ewr)
 
 - Added `scripts/item_definition.gd`: immutable read-only `ItemDefinition` Resource (id, display_name, stackable, max_stack, description). Mutable held-count state lives on Inventory, not here.

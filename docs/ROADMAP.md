@@ -58,8 +58,8 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Traversable environment blockout. *(Simple seeded terrain generator, wanderer-49v: 64m heightfield test region with flattened centre, now the playground test area. Real region/world generation remains future work.)*
 - [x] Interactable resource. *(ResourceDeposit scene, wanderer-ewr: Area3D deposit that yields an ItemDefinition into the player inventory on interact; working default, no persistence yet.)*
 - [x] Item pickup and inventory. *(Inventory RefCounted on the player; item_id -> count with add/has/remove; works with ResourceDeposit.)*
-- [ ] One point of interest/discovery.
-- [ ] Persistent discovery state.
+- [x] One point of interest/discovery. *(PointOfInterest scene, wanderer-ki9: Area3D POI that the player discovers on entering; DiscoveryState tracks discovered IDs with snapshot/restore for persistence.)*
+- [x] Persistent discovery state. *(DiscoveryState RefCounted on the player; snapshot()/restore() round-trip to Dictionary for save/load integration.)*
 
 ### Phase 5 — Survival and status effects
 - [ ] Initial needs list reviewed.

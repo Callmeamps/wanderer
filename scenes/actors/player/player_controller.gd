@@ -3,6 +3,7 @@ extends CharacterBody3D
 
 const WorldInteraction := preload("res://scripts/world_interaction.gd")
 const Inventory := preload("res://scripts/inventory.gd")
+const DiscoveryState := preload("res://scripts/discovery_state.gd")
 
 enum MovementMode {
 	GROUNDED,
@@ -170,6 +171,10 @@ var learned_technique: LearnedTechnique = null
 ## by ItemDefinition.id. Mutable instance state; ItemDefinition is shared.
 var inventory: Inventory = null
 
+## Phase 4: per-player discovery state. Tracks which PointOfInterest
+## locations the player has discovered by stable id.
+var discovery_state: DiscoveryState = null
+
 signal aura_changed(current: float, maximum: float)
 signal technique_used(technique_id: String)
 
@@ -189,6 +194,7 @@ func _ready() -> void:
 	aura_pool = AuraPool.new()
 	aura_pool.changed.connect(_on_aura_changed)
 	inventory = Inventory.new()
+	discovery_state = DiscoveryState.new()
 	_update_health_label()
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform
