@@ -4,6 +4,7 @@ extends CharacterBody3D
 const WorldInteraction := preload("res://scripts/world_interaction.gd")
 const Inventory := preload("res://scripts/inventory.gd")
 const DiscoveryState := preload("res://scripts/discovery_state.gd")
+const SurvivalState := preload("res://scripts/survival_state.gd")
 
 enum MovementMode {
 	GROUNDED,
@@ -175,6 +176,10 @@ var inventory: Inventory = null
 ## locations the player has discovered by stable id.
 var discovery_state: DiscoveryState = null
 
+## Phase 5: per-player survival/status-effect runtime state.
+## Modifies movement speed and Aura recovery; supports item/rest countermeasures.
+var survival_state: SurvivalState = null
+
 signal aura_changed(current: float, maximum: float)
 signal technique_used(technique_id: String)
 
@@ -195,6 +200,7 @@ func _ready() -> void:
 	aura_pool.changed.connect(_on_aura_changed)
 	inventory = Inventory.new()
 	discovery_state = DiscoveryState.new()
+	survival_state = SurvivalState.new()
 	_update_health_label()
 	floor_snap_length = maxf(floor_snap_length, step_down_snap)
 	_spawn_transform = global_transform
@@ -269,8 +275,13 @@ func _physics_process(delta: float) -> void:
 	attack_cooldown_timer = maxf(0.0, attack_cooldown_timer - delta)
 	parry_timer = maxf(0.0, parry_timer - delta)
 	hitstun_timer = maxf(0.0, hitstun_timer - delta)
+	if survival_state != null:
+		survival_state.tick(delta)
 	if aura_pool != null:
-		aura_pool.recover(delta)
+		var recovery_mult := 1.0
+		if survival_state != null:
+			recovery_mult = survival_state.get_aura_recovery_multiplier()
+		aura_pool.recover(delta * recovery_mult)
 	# Defence timing: pressing block opens the parry window; holding it blocks.
 	if Input.is_action_just_pressed("block"):
 		parry_timer = parry_window
@@ -675,6 +686,8 @@ func _step_standard_movement(delta: float, direction: Vector3, grounded: bool) -
 	var max_speed := sprint_speed if Input.is_action_pressed("sprint") else walk_speed
 	if is_blocking:
 		max_speed *= block_speed_multiplier
+	if survival_state != null:
+		max_speed *= survival_state.get_speed_multiplier()
 	var acceleration := ground_acceleration if grounded else (grapple_swing_steer if grapple_active else air_acceleration)
 	var braking := ground_braking if grounded else air_braking
 

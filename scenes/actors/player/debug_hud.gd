@@ -81,6 +81,11 @@ func _process(_delta: float) -> void:
 		_set_label("_row_player_parry", "Parry timer: %.2f" % [_player.parry_timer])
 		_set_label("_row_player_hitstun", "Hitstun: %.2f" % [_player.hitstun_timer])
 		_set_label("_row_player_atk_cd", "Atk cooldown: %.2f" % [_player.attack_cooldown_timer])
+		if _player.survival_state != null:
+			var names = _player.survival_state.get_active_display_names()
+			_set_label("_row_player_status", "Status: " + (names.join(", ") if names.size() > 0 else "none"))
+		else:
+			_set_label("_row_player_status", "Status: --")
 
 	if _dummy != null:
 		_set_label("_row_dummy_health", "Dummy health: %d/%d" % [_dummy.health, _dummy.max_health])

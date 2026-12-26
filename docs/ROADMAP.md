@@ -62,11 +62,11 @@ This roadmap is ordered by gameplay dependencies. It is a plan, not a promise of
 - [x] Persistent discovery state. *(DiscoveryState RefCounted on the player; snapshot()/restore() round-trip to Dictionary for save/load integration.)*
 
 ### Phase 5 — Survival and status effects
-- [ ] Initial needs list reviewed.
-- [ ] One status effect implemented.
-- [ ] Status modifies an actual stat/ability.
-- [ ] Countermeasure through item/rest/base.
-- [ ] UI communicates condition.
+- [x] Initial needs list reviewed.
+- [x] One status effect implemented.
+- [x] Status modifies an actual stat/ability.
+- [x] Countermeasure through item/rest/base.
+- [x] UI communicates condition.
 
 ### Phase 6 — Partners and Soul Link
 - [ ] One partner definition and state.

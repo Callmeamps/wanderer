@@ -52,6 +52,10 @@ const RESOURCE_DEPOSIT_SCENE := preload("res://scenes/world/resource_deposit.tsc
 const DISCOVERY_STATE_SCRIPT := preload("res://scripts/discovery_state.gd")
 const POINT_OF_INTEREST_SCENE := preload("res://scenes/world/point_of_interest.tscn")
 
+## Phase 5 (wanderer-xj1).
+const STATUS_EFFECT_DEF_SCRIPT := preload("res://scripts/status_effect_definition.gd")
+const SURVIVAL_STATE_SCRIPT := preload("res://scripts/survival_state.gd")
+
 var failures := []
 var _setup_done := false
 var _finished := false
@@ -81,6 +85,9 @@ var _inventory = null
 ## Phase 4 extension (wanderer-ki9).
 var _discovery_state = null
 var _poi = null
+
+## Phase 5 (wanderer-xj1).
+var _ss = null
 
 
 func _process(_delta: float) -> bool:
@@ -173,6 +180,14 @@ func _physics_process(_delta: float) -> bool:
 	elif _physics_ticks == 270:
 		_check_point_of_interest_discovery()
 	elif _physics_ticks == 280:
+		_check_survival_state_tracking()
+	elif _physics_ticks == 290:
+		_check_status_modifies_speed_and_aura_recovery()
+	elif _physics_ticks == 300:
+		_check_item_countermeasure()
+	elif _physics_ticks == 310:
+		_check_rest_countermeasure()
+	elif _physics_ticks == 320:
 		_finish()
 	return false
 
@@ -340,6 +355,112 @@ func _check_point_of_interest_discovery() -> void:
 	if _poi.discover(_player):
 		failures.append("poi.discover() should return false for already-discovered POI")
 
+
+## Phase 5 checks (wanderer-xj1).
+
+func _check_survival_state_tracking() -> void:
+	var _ss := SURVIVAL_STATE_SCRIPT.new()
+	if _ss.get_active_effect_ids().size() != 0:
+		failures.append("new survival state should start with no effects")
+
+	var def := STATUS_EFFECT_DEF_SCRIPT.new()
+	def.id = "dehydration"
+	def.display_name = "Dehydrated"
+	def.description = "Low hydration slows movement and Aura recovery."
+	def.duration = 0.0
+	def.speed_multiplier = 0.85
+	def.aura_recovery_multiplier = 0.7
+	def.cure_item_id = "water_flask"
+	def.cleared_by_rest = true
+	if not _ss.apply_effect(def):
+		failures.append("apply_effect(dehydration) should return true")
+	if not _ss.has_effect("dehydration"):
+		failures.append("has_effect(dehydration) should be true after applying")
+	var names = _ss.get_active_display_names()
+	if names.size() != 1 or !names.has("Dehydrated"):
+		failures.append("get_active_display_names() should include Dehydrated")
+	# Re-applying same definition should not count as new.
+	if _ss.apply_effect(def):
+		failures.append("re-applying same effect should not return true as new")
+
+	# Snapshot/restore round-trip.
+	var snap: Dictionary = _ss.snapshot()
+	var restored := SURVIVAL_STATE_SCRIPT.new()
+	restored.restore(snap, {"dehydration": def})
+	if not restored.has_effect("dehydration"):
+		failures.append("restored survival state should retain dehydration effect")
+
+func _check_status_modifies_speed_and_aura_recovery() -> void:
+	var _ss := SURVIVAL_STATE_SCRIPT.new()
+	# Baseline multipliers with no effects.
+	if not is_equal_approx(_ss.get_speed_multiplier(), 1.0):
+		failures.append("speed multiplier should be 1.0 with no effects")
+	if not is_equal_approx(_ss.get_aura_recovery_multiplier(), 1.0):
+		failures.append("aura recovery multiplier should be 1.0 with no effects")
+
+	# Apply dehydration and check modifiers.
+	var def := STATUS_EFFECT_DEF_SCRIPT.new()
+	def.id = "dehydration"
+	def.display_name = "Dehydrated"
+	def.duration = 0.0
+	def.speed_multiplier = 0.85
+	def.aura_recovery_multiplier = 0.7
+	def.cure_item_id = "water_flask"
+	def.cleared_by_rest = true
+	_ss.apply_effect(def)
+
+	# After dehydration: speed and aura recovery should both decrease.
+	if not is_equal_approx(_ss.get_speed_multiplier(), 0.85):
+		failures.append("dehydration speed multiplier should be 0.85: " + str(_ss.get_speed_multiplier()))
+	if not is_equal_approx(_ss.get_aura_recovery_multiplier(), 0.7):
+		failures.append("dehydration aura recovery multiplier should be 0.7: " + str(_ss.get_aura_recovery_multiplier()))
+
+	# Integration: player's survival_state should exist.
+	if _player == null or _player.survival_state == null:
+		failures.append("player survival_state is missing")
+
+func _check_item_countermeasure() -> void:
+	# Give the player a water_flask and cure dehydration.
+	if _player == null or _player.inventory == null or _player.survival_state == null:
+		failures.append("cannot run item countermeasure check (missing player/inventory/survival_state)")
+		return
+	var def := STATUS_EFFECT_DEF_SCRIPT.new()
+	def.id = "dehydration"
+	def.display_name = "Dehydrated"
+	def.description = "Low hydration slows movement and Aura recovery."
+	def.duration = 0.0
+	def.speed_multiplier = 0.85
+	def.aura_recovery_multiplier = 0.7
+	def.cure_item_id = "water_flask"
+	def.cleared_by_rest = true
+	_player.survival_state.apply_effect(def)
+	_player.inventory.add("water_flask", 1)
+	if not _player.survival_state.apply_item_countermeasure(_player.inventory, "water_flask"):
+		failures.append("apply_item_countermeasure(water_flask) should cure dehydration")
+	if _player.survival_state.has_effect("dehydration"):
+		failures.append("dehydration should be cleared after water_flask countermeasure")
+	# Flask should be consumed.
+	if _player.inventory.get_count("water_flask") != 0:
+		failures.append("water_flask should be consumed after countermeasure")
+	# Non-matching item should not cure anything.
+	_player.inventory.add("water_flask", 1)
+	_player.survival_state.apply_effect(def)
+	_player.inventory.add("stone", 1)
+	if _player.survival_state.apply_item_countermeasure(_player.inventory, "stone"):
+		failures.append("stone should not cure dehydration")
+	if not _player.survival_state.has_effect("dehydration"):
+		failures.append("dehydration should still be active after wrong item")
+
+func _check_rest_countermeasure() -> void:
+	if _player == null or _player.survival_state == null:
+		failures.append("cannot run rest check (missing player/survival_state)")
+		return
+	if not _player.survival_state.has_effect("dehydration"):
+		failures.append("dehydration should be active before rest")
+	if _player.survival_state.rest() <= 0:
+		failures.append("rest() should clear at least dehydration")
+	if _player.survival_state.has_effect("dehydration"):
+		failures.append("dehydration should be cleared after rest")
 
 func _finish() -> void:
 	_finished = true

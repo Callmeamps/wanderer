@@ -14,12 +14,12 @@ const ItemDefinitionScript := preload("res://scripts/item_definition.gd")
 
 @export_group("Deposit")
 ## The item definition this deposit yields when picked up.
-@export var definition: ItemDefinition = null
+@export var definition = null
 ## Amount yielded per pickup.
 @export var amount: int = 1
 
 ## Emitted when the deposit is picked up and depletes itself.
-signal depleted(definition: ItemDefinition, amount: int)
+signal depleted(definition, amount: int)
 
 ## The player currently standing inside this deposit's interaction area.
 var _player_in_range: PlayerController = null
